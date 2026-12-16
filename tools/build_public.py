@@ -27,6 +27,10 @@ def sub(html, old, new, count=1):
 def main():
     dev = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "SELVATICA", "site")
     html = open(os.path.join(dev, "index.html"), encoding="utf-8").read()
+    # the developer page has its own copy of the intro (played after its login): take it out, the public page brings its own (src/pub.*)
+    html = re.sub(r"/\* ---- Intro after the login.*?@media \(prefers-reduced-motion: reduce\) \{ #pubIntro \{ display: none; \} \}\n", "", html, count=1, flags=re.S)
+    html = re.sub(r'<div id="pubIntro" aria-hidden="true">\n  <video id="pubIntroV"[^\n]*\n  <div class="lg">[^\n]*\n  <button class="skip" type="button">Skip intro</button>\n</div>\n', "", html, count=1, flags=re.S)
+    html = re.sub(r'<script id="introJs">.*?</script>\n?', "", html, count=1, flags=re.S)
     rd = lambda f: open(os.path.join(SRC, f), encoding="utf-8").read()
 
     # the login demo is not part of the public page
