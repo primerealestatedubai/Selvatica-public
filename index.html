@@ -219,6 +219,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 @supports (background: color-mix(in srgb, red 10%, transparent)) { .rsb { background: color-mix(in srgb, var(--st-c) 12%, transparent); border-color: color-mix(in srgb, var(--st-c) 50%, transparent); } }
 .rsb i { width: 8px; height: 8px; border-radius: 50%; background: var(--st-c); }
 .rsb.available { --st-c: var(--st-available); } .rsb.reserved { --st-c: var(--st-reserved); } .rsb.sold { --st-c: var(--st-sold); }
+#rPrice { white-space: nowrap; } #rPrice small { margin-right: 7px; font: 400 12px/1 var(--font-body); letter-spacing: .04em; color: var(--cream-dim); }
 #rPrice { margin: 7px 0 0; font: 500 27px/1 var(--font-display); font-variant-numeric: lining-nums; }
 #rPpm { margin: 5px 0 0; font: 400 11px/1 var(--font-body); color: var(--cream-dim); }
 #rRows { list-style: none; margin: 9px 0 0; padding: 9px 0 0; border-top: 1px solid rgba(255, 255, 255, .28); display: grid; gap: 7px; }
@@ -989,6 +990,24 @@ button.rl:hover { filter: brightness(1.22); }
 #pub #pubLogo { transition-delay: .55s; }
 #pub.stack.pre #ppL, #pub.stack.pre #ppR { translate: 0 50px; }
 @media (prefers-reduced-motion: reduce) { #pubIntro { display: none; } }
+
+/* ---- Lobby and F&B: a flight from the building into the area and back, over the page ---- */
+#pubFly { position: fixed; inset: 0; z-index: 30; display: none; background: transparent; }
+#pubFly.on { display: block; }
+#pubFly video { position: absolute; left: 0; top: 0; display: block; opacity: 0; object-fit: cover; }
+#pubFly video.show { opacity: 1; }
+#pubFly .pubSide { display: none; }
+#pubFlyCap { position: absolute; left: 50%; top: max(30px, env(safe-area-inset-top, 0px)); transform: translate(-50%, -8px); opacity: 0; transition: opacity .5s ease, transform .6s cubic-bezier(.2, .8, .2, 1);
+  font: 400 calc(30px * var(--ps, 1)) / 1.1 var(--font-display, Georgia, serif); letter-spacing: .04em; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); pointer-events: none; white-space: nowrap; }
+#pubFlyBack { position: absolute; left: var(--m, 36px); bottom: max(30px, env(safe-area-inset-bottom, 0px)); opacity: 0; pointer-events: none; transform: translate(0, 12px);
+  font: 500 calc(15px * var(--ps, 1)) / 1 var(--font-body); letter-spacing: .02em; color: #fff; cursor: pointer; white-space: nowrap;
+  padding: calc(12px * var(--ps, 1)) calc(22px * var(--ps, 1)); border-radius: 999px; background: var(--blue); border: 1px solid var(--blue-edge); box-shadow: var(--blue-shadow);
+  transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1); }
+#pubFly.end #pubFlyBack { opacity: 1; pointer-events: auto; transform: none; }
+#pubFly.end #pubFlyCap { opacity: 1; transform: translate(-50%, 0); }
+#pubFlyBack:hover { filter: brightness(1.15); }
+#pubFlyBack:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cd[data-l="lobby"] img { object-position: 50% 78%; }
 </style>
 </head>
 <body>
@@ -1049,8 +1068,8 @@ button.rl:hover { filter: brightness(1.22); }
             <div class="c-side r"><div class="in"><span>Sea View</span><svg width="12.6" height="39.2" viewBox="0 0 18 56" aria-hidden="true"><path d="M5 2q-4 5 0 10t0 10t0 10t0 10t0 10"/><path d="M13 2q-4 5 0 10t0 10t0 10t0 10t0 10"/></svg></div></div>
           </div>
         </div>
-        <table id="uTable"><colgroup><col style="width:11%"><col style="width:8%"><col style="width:15%"><col style="width:15%"><col style="width:16%"><col style="width:16%"><col style="width:19%"></colgroup>
-          <thead><tr><th>Unit</th><th>Beds</th><th>Interior</th><th>Exterior</th><th>Total Area</th><th>Price (USD)</th><th>Status</th></tr></thead><tbody id="uRows"></tbody></table>
+        <table id="uTable"><colgroup><col style="width:14%"><col style="width:11%"><col style="width:16%"><col style="width:19%"><col style="width:19%"><col style="width:21%"></colgroup>
+          <thead><tr><th>Unit</th><th>Level</th><th>Total Area</th><th>Price</th><th>Price per m²</th><th>Status</th></tr></thead><tbody id="uRows"></tbody></table>
         <div id="res">
           <div><h3 id="rName">Residence</h3><p id="rPrice"></p><p id="rPpm"></p><ul id="rRows"></ul></div>
           <button id="exBtn" type="button"><img src="residence.webp" alt="" draggable="false"><span class="lbl"><svg class="play" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12"/><path d="M10.5 8.5v9l7.5-4.5Z"/></svg><span id="exLbl">Explore Residence</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></button>
@@ -1099,7 +1118,7 @@ button.rl:hover { filter: brightness(1.22); }
     <div class="pp-rule"></div>
     <h2 class="pp-h">Explore the Lifestyle</h2>
     <div class="cg">
-      <button type="button" class="cd lf idle" data-l="lobby"><img src="pub_lobby.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M3 19h18M5 19a7 7 0 0 1 14 0M12 9.5V8M10 8h4"/></svg><span class="a">Lobby</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+      <button type="button" class="cd lf" data-l="lobby"><img src="pub_lobby.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M3 19h18M5 19a7 7 0 0 1 14 0M12 9.5V8M10 8h4"/></svg><span class="a">Lobby</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button type="button" class="cd lf" data-l="rooftop"><img src="pub_rooftop.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M8 15V5a2 2 0 0 1 4 0M14 15V5a2 2 0 0 1 4 0M8 8h6M8 12h6"/><path d="M2 18q2.5-2 5 0t5 0t5 0t5 0M2 21.5q2.5-2 5 0t5 0t5 0t5 0"/></svg><span class="a">Rooftop</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button type="button" class="cd lf" data-l="amenities"><img src="pub_amenities.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M4.5 9.5l5-5M14.5 19.5l5-5M3 11l2-2M13 21l2-2M9 3l2 2M19 13l2 2"/></svg><span class="a">Amenities</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button type="button" class="cd lf idle" data-l="fb"><img src="pub_fb.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18M8 11v10M17 3c-2.2 1.6-2.6 6.4-.5 9H17v9"/></svg><span class="a">F&amp;B Outlets</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
@@ -1143,6 +1162,13 @@ button.rl:hover { filter: brightness(1.22); }
     <video id="pubIntroV" muted playsinline preload="auto"></video>
     <div class="lg"><img src="logo_selvatica.png" alt="" draggable="false"><i></i></div>
     <button class="skip" type="button">Skip intro</button>
+  </div>
+
+  <div id="pubFly" aria-hidden="true">
+    <video id="pubFlyF" muted playsinline preload="none"></video>
+    <video id="pubFlyR" muted playsinline preload="none"></video>
+    <div id="pubFlyCap"></div>
+    <button id="pubFlyBack" type="button">&larr; Back to Building</button>
   </div>
   <button id="back" type="button" aria-label="Back to the building">← Back</button>
   <button id="cta" type="button">Show top view</button>
@@ -1474,10 +1500,18 @@ button.rl:hover { filter: brightness(1.22); }
 
   // The unit data: every unit of levels 6 to 32 (placeholder numbers from units.json)
   function unitInfo(n, id) {
-    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov); var total = t.interior + t.exterior, rate = UD.price.base + UD.price.perLevel * n, price = Math.round((t.priceArea || total) * rate / 1000) * 1000;
-    var st = (UD.sold[n] || []).indexOf(id) >= 0 ? "sold" : (UD.reserved[n] || []).indexOf(id) >= 0 ? "reserved" : "available";
-    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: t.interior, exterior: t.exterior, total: total, price: price, baths: t.baths || t.beds, ppm: Math.round(price / total), yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
+    var t = UD.types[id], ov = UD.override && UD.override[n] && UD.override[n][id]; if (ov) t = Object.assign({}, t, ov);
+    var av = UD.avail && UD.avail[n] && UD.avail[n][id], total = t.interior + t.exterior, interior = t.interior, exterior = t.exterior, price = null, st, rt = 0, i;
+    if (av) {                                                   // on the price list: its real total area (interior / exterior split in the ratio of the unit type) and its list price
+      total = av[0]; interior = ov ? t.interior : Math.round(total * t.interior / (t.interior + t.exterior)); exterior = total - interior; price = total * av[1]; st = "available";
+    } else if ((UD.reserved[n] || []).indexOf(id) >= 0) {       // reserved: an estimated price from the level's rate
+      for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2];
+      price = Math.round(total * (rt || 4800) / 1000) * 1000; st = "reserved";
+    } else { for (i = 0; i < (UD.rate || []).length; i++) if (n >= UD.rate[i][0] && n <= UD.rate[i][1]) rt = UD.rate[i][2]; st = "sold"; }                                         // everything that is not on the price list: sold, and no price is shown for it
+    return { n: n, id: id, num: n * 100 + id, beds: t.beds, interior: interior, exterior: exterior, total: total, price: price, baths: t.baths || t.beds, ppm: price ? Math.round(price / total) : null, est: Math.round(total * (rt || 4800) / 1000) * 1000, estRate: rt || 4800, yld: (6.2 + ((n + id) % 9) * 0.1).toFixed(1), view: t.view, bay: t.bay, status: st };
   }
+  function pUsd(u) { return u.price ? "USD " + fmt(u.price) : "Sold"; }           // the price of a unit: nothing for sold units
+  function pPpm(u) { return u.ppm ? "USD " + fmt(u.ppm) + " / m²" : ""; }
   var FG = { status: {}, price: {}, beds: {}, area: {}, view: {} };       // the chosen options of each filter group; empty group = no restriction
   var PRICE_BANDS = { 350: [350000, 500000], 500: [500000, 750000], 750: [750000, Infinity] };    // "Price from": each chip starts a band that runs to the next chip
   var AREA_BANDS = { 60: [0, 80], 80: [80, 110], 110: [110, Infinity] };   // total area: 60 = under 80 m2, 80 = 80 to under 110 m2, 110 = 110 m2 and above
@@ -1517,7 +1551,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function renderRes(n) {
     var u = ULV[n][selUnit], can = canExplore(n, selUnit);
-    rName.textContent = "Residence " + u.num; rPrice.textContent = "USD " + fmt(u.price); rPpm.textContent = "USD " + fmt(u.ppm) + " / m²";
+    rName.textContent = "Residence " + u.num; rPrice.innerHTML = u.price ? "USD " + fmt(u.price) : "<small>From</small>USD " + fmt(u.est); rPpm.textContent = "USD " + fmt(u.ppm || u.estRate) + " / m²";
     rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li><li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";
     exImg.src = n === 30 ? "res30.webp" : n === 20 ? "res20.webp" : "residence.webp";   // the living room of that level (level 30 and level 20 each have their own; the other levels keep the first picture)
     exLbl.textContent = "Explore Residence " + u.num; exBtn.classList.toggle("na", !can); exBtn.setAttribute("aria-disabled", can ? "false" : "true"); exBtn.title = can ? "" : "Walkthrough coming soon";
@@ -1536,7 +1570,7 @@ button.rl:hover { filter: brightness(1.22); }
         if (selLevel !== n) { selLevel = n; selUnit = defaultUnit(n); }
         for (id = 1; id <= UNIT_COUNT; id++) {
           u = ULV[n][id]; var m = isMatch(u); if (u.status === "available") free++; if (m) hits++;
-          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.beds + "</td><td>" + u.interior + " m²</td><td>" + u.exterior + " m²</td><td>" + u.total + " m²</td><td>" + fmt(u.price) + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
+          h += '<tr class="' + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "") + '" data-u="' + id + '"><td>' + u.num + "</td><td>" + u.n + "</td><td>" + u.total + " m²</td><td>" + (u.price ? "$" + fmt(u.price) : "–") + "</td><td>" + (u.price ? "$" + fmt(u.ppm) : "–") + '</td><td><span class="st">' + u.status.charAt(0).toUpperCase() + u.status.slice(1) + "</span></td></tr>";
           var g = planSvg.querySelector("#u-" + id);
           g.setAttribute("class", "u " + u.status + (m ? "" : " dim") + (id === selUnit ? " sel" : "")); g.querySelector("text").textContent = u.num;
           g.querySelector("title").textContent = "Unit " + u.num + " · " + u.status.charAt(0).toUpperCase() + u.status.slice(1);
@@ -1565,11 +1599,11 @@ button.rl:hover { filter: brightness(1.22); }
   function updateFilters() {
     if (!UD) return;
     var cnt = 0, i;
-    for (i = 0; i < ALLU.length; i++) if (isMatch(ALLU[i])) cnt++;
+    for (i = 0; i < ALLU.length; i++) if (ALLU[i].status === "available" && isMatch(ALLU[i])) cnt++;
     matchCnt = cnt; matchText();
     chipEls.forEach(function (ch) {
       var g = ch.parentNode.getAttribute("data-g"), v = ch.getAttribute("data-v"), on = !!FG[g][v], ok = on;
-      for (i = 0; i < ALLU.length && !ok; i++) if (isMatch(ALLU[i], g) && chipOk(g, v, ALLU[i])) ok = true;
+      for (i = 0; i < ALLU.length && !ok; i++) if (ALLU[i].status === "available" && isMatch(ALLU[i], g) && chipOk(g, v, ALLU[i])) ok = true;
       ch.setAttribute("aria-pressed", on ? "true" : "false"); ch.disabled = !ok;
     });
     if (shownBand) renderCard(shownBand);
@@ -1653,7 +1687,7 @@ button.rl:hover { filter: brightness(1.22); }
     ovRows.forEach(function (cells, k) {
       var n = bands[k].n, lv = ULV[n];
       [].forEach.call(cells, function (r, c) {
-        var u = lv ? lv[FACING[c]] : null, show = !!u && isMatch(u);
+        var u = lv ? lv[FACING[c]] : null, show = !!u && u.status !== "sold" && isMatch(u);
         r.classList.toggle("off", !show); r.classList.toggle("av", show && u.status === "available"); r.classList.toggle("rs", show && u.status === "reserved"); r.classList.toggle("sd", show && u.status === "sold");
         r.querySelector("title").textContent = show ? "Residence " + u.num + " \u00B7 " + u.status.charAt(0).toUpperCase() + u.status.slice(1) : "";
       });
@@ -2245,12 +2279,12 @@ button.rl:hover { filter: brightness(1.22); }
     gid("pLevel").textContent = "Level " + u.n; gid("pView").textContent = sea ? "Sea View" : "City View";
     gid("pViewIc").innerHTML = (sea ? IC.waves : IC.city).replace("<svg", '<svg width="22" height="22" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"');
     gid("pViewTag").style.gap = "10px"; gid("pViewTag").style.display = "inline-flex";
-    gid("pbPrice").textContent = "USD " + fmt(u.price); gid("pbPpm").textContent = "USD " + fmt(u.ppm) + " / m²";
+    gid("pbPrice").textContent = pUsd(u); gid("pbPpm").textContent = pPpm(u);
     gid("pbBeds").innerHTML = IC.bed + "<span><b>" + u.beds + "</b>" + (u.beds === 1 ? "Bedroom" : "Bedrooms") + "</span>";
     gid("pbArea").innerHTML = IC.area + "<span><b>" + u.total + " m²</b>Total Area</span>";
-    var rent = Math.round(u.price * (+u.yld) / 100 / 12 / 10) * 10;
+    var rent = u.price ? Math.round(u.price * (+u.yld) / 100 / 12 / 10) * 10 : 0;
     var rows = [["bars", "Availability", '<i class="' + (avail ? "" : u.status) + '"></i>' + st], [sea ? "waves" : "city", "Orientation", sea ? "Sea View" : "City View"], ["layers", "Floor", "Level " + u.n], ["plan", "Layout", "Type " + "ABCDEFGHI".charAt(u.id - 1)],
-                ["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]];
+                ].concat(u.price ? [["tag", "Price per m²", "USD " + fmt(u.ppm)], ["bars", "Estimated Rental Yield", u.yld + "% gross"], ["coins", "Estimated Monthly Rent", "USD " + fmt(rent)]] : []);
     gid("pbRows").innerHTML = rows.map(function (r) { return "<li>" + IC[r[0]] + "<span>" + r[1] + "</span><b>" + r[2] + "</b></li>"; }).join("");
     gid("pbImg").src = lv === 30 ? "res30.webp" : "res20.webp";
   }
@@ -2817,10 +2851,11 @@ button.rl:hover { filter: brightness(1.22); }
   function usd(n) { return "USD " + fmt(Math.round(n)); }
   function pcFill(lv) {
     var u = planUnit(lv); if (!u) return; PC_U = u;
+    if (!u.price) u = PC_U = Object.assign({}, u, { price: Math.round(u.total * 4900 / 1000) * 1000, sold: true });   /* sold walkthrough unit: indicative figures for the calculators only */
     var sea = u.view === "sea", P = u.price;
     gid("pcName").textContent = "Residence " + u.num;
     gid("pcPlan").src = lv === 30 ? "plan20n.webp" : "plan20.webp"; gid("pcLiv").src = lv === 30 ? "res30.webp" : "res20.webp";
-    gid("pcPrice").textContent = usd(P); gid("pcPpm").textContent = usd(u.ppm) + " / m²";
+    gid("pcPrice").textContent = u.sold ? "Sold" : usd(P); gid("pcPpm").textContent = u.sold ? "" : usd(Math.round(P / u.total)) + " / m²";
     var F = [[PCI.bed, u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms")], [PCI.bath, (u.baths || u.beds) + (((u.baths || u.beds) === 1) ? " Bathroom" : " Bathrooms")], [PCI.area, u.total + " m²"], [PCI.layers, "Level " + u.n], [sea ? PCI.waves : PCI.city, sea ? "Sea View" : "City View"]];
     gid("pcFeat").innerHTML = F.map(function (f) { return "<li>" + f[0] + "<span>" + f[1] + "</span></li>"; }).join("");
     var res = 5000, dp = Math.round(P * 0.10) - res, cn = Math.round(P * 0.20), ho = P - res - dp - cn;
@@ -3197,6 +3232,67 @@ button.rl:hover { filter: brightness(1.22); }
     if (typeof XLAB !== "undefined" && typeof xEls !== "undefined") xEls.forEach(function (x) { if (x.r.ai === undefined && !(x.k === "main" && /^(Pool|Terrace)$/.test(x.r.t))) x.el.classList.add("nopic"); });   // top view buttons without a picture yet
   })();
 
+  // ---- Lobby and F&B: a flight from the building into the area (one clip), "Back to Building" plays it backwards (a second clip) ----
+  //      Lobby: building → close-up of the entrance → the lobby. F&B: the camera goes round to the right side of the building, then down to the shops.
+  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" } };   // F&B joins once its clip is approved
+  var pubFlying = null, pubFlyEnd = false;
+  var flyBox = gid("pubFly"), flyF = gid("pubFlyF"), flyR = gid("pubFlyR"), flyCap = gid("pubFlyCap"), flyBack = gid("pubFlyBack");
+  var flySides = [document.createElement("canvas"), document.createElement("canvas")];
+  flySides.forEach(function (c) { c.className = "side pubSide"; c.setAttribute("aria-hidden", "true"); flyBox.insertBefore(c, flyF); });
+  function flyPlace() {                                  // the clips sit exactly where the building picture is, with its soft edges
+    var r = tower.getBoundingClientRect();
+    [flyF, flyR].forEach(function (v) { v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.width = r.width + "px"; v.style.height = r.height + "px";
+      v.style.webkitMaskImage = v.style.maskImage = tower.style.maskImage || "none"; });
+  }
+  function flySidesDraw(v) {                             // a window wider than the picture: the clip's own edges, mirrored and blurred, as the page does
+    var r = tower.getBoundingClientRect(), ox = r.left, oy = r.top, W = r.width, Hh = r.height, h = innerHeight;
+    if (ox <= 0.5 || !v || v.readyState < 2) { flySides.forEach(function (c) { c.style.display = "none"; }); return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(ox) + pad + FP + 3;
+    [[flySides[0], -pad, ox + pad, ox + pad], [flySides[1], ox + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
+      var c = a[0], ctx = c.getContext("2d");
+      c.style.display = "block"; c.style.left = a[1] + "px"; c.style.top = -pad + "px"; c.style.width = sw + "px"; c.style.height = h + 2 * pad + "px";
+      var cw = Math.round(sw * dpr), chh = Math.round((h + 2 * pad) * dpr);
+      if (c.width !== cw || c.height !== chh) { c.width = cw; c.height = chh; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, sw, h + 2 * pad);
+      ctx.drawImage(v, a[3], oy + pad, W, Hh); smear(ctx, v, a[3], oy + pad, W, Hh, pad);
+      ctx.save(); ctx.translate(a[2], 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, oy + pad, W, Hh); smear(ctx, v, 0, oy + pad, W, Hh, pad); ctx.restore();
+    });
+  }
+  (function flyLoop() { if (pubFlying) { var v = flyR.classList.contains("show") ? flyR : flyF.classList.contains("show") ? flyF : null; flySidesDraw(v); } requestAnimationFrame(flyLoop); })();
+  function pubFlyPre(k) {                               // hovering the card starts loading its flight
+    var c = PUBFLY[k]; if (!c || pubFlying) return;
+    if (flyF.getAttribute("src") !== c.f) { flyF.preload = "auto"; flyF.src = c.f; flyF.load(); }
+  }
+  function flyShow(v, other) { v.classList.add("show"); other.classList.remove("show"); }
+  function pubFlyGo(k) {
+    var c = PUBFLY[k]; if (!c || pubFlying || mode !== "hub") return;
+    pubFlying = k; pubFlyEnd = false; flyCap.textContent = c.t; flyBox.classList.remove("end");
+    pubFlyPre(k); flyPlace();
+    flyR.preload = "auto"; if (flyR.getAttribute("src") !== c.r) { flyR.src = c.r; flyR.load(); }
+    var start = function () {
+      if (pubFlying !== k) return;
+      try { flyF.currentTime = 0; } catch (e) {}
+      flyBox.classList.add("on"); flyBox.setAttribute("aria-hidden", "false"); flyShow(flyF, flyR);
+      var p = flyF.play(); if (p && p.catch) p.catch(function () {});
+    };
+    if (flyF.readyState >= 2) start(); else flyF.addEventListener("loadeddata", start, { once: true });
+  }
+  flyF.addEventListener("ended", function () { if (!pubFlying) return; pubFlyEnd = true; flyBox.classList.add("end"); setTimeout(function () { if (pubFlyEnd) flyBack.focus({ preventScroll: true }); }, 500); });
+  function pubFlyBackGo() {
+    if (!pubFlying || !pubFlyEnd) return; pubFlyEnd = false; flyBox.classList.remove("end");
+    var run = function () { try { flyR.currentTime = 0; } catch (e) {} flyShow(flyR, flyF); var p = flyR.play(); if (p && p.catch) p.catch(flyDone); };
+    if (flyR.readyState >= 2) run(); else flyR.addEventListener("loadeddata", run, { once: true });
+  }
+  function flyDone() {                                   // back on the building: the overlay goes, the boxes come back
+    flyBox.classList.remove("on", "end"); flyBox.setAttribute("aria-hidden", "true"); flyF.classList.remove("show"); flyR.classList.remove("show");
+    flySides.forEach(function (c) { c.style.display = "none"; }); pubFlying = null; pubFlyEnd = false;
+  }
+  flyR.addEventListener("ended", function () { if (pubFlying) flyDone(); });
+  flyBack.addEventListener("click", pubFlyBackGo);
+  addEventListener("resize", function () { if (pubFlying) flyPlace(); });
+  addEventListener("keydown", function (e) { if (pubFlying && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); pubFlyBackGo(); } }, true);
+  ["wheel", "touchstart", "touchmove", "pointerdown"].forEach(function (ev) { flyBox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
@@ -3266,11 +3362,11 @@ button.rl:hover { filter: brightness(1.22); }
         if (u === "80") goFloor20(20); else if (u === "110") goFloor(); else say("The " + u + " m² residence will be released soon");
       });
     });
-    // lifestyle: Rooftop flies to the rooftop, Amenities to the social terrace; Lobby and F&B have no animation yet
+    // lifestyle: Rooftop flies to the rooftop, Amenities to the social terrace, Lobby and F&B fly into their area (pubFlyGo)
     [].forEach.call(pub.querySelectorAll(".cd[data-l]"), function (b) {
       var l = b.getAttribute("data-l");
-      b.addEventListener("pointerenter", function () { if (l === "rooftop") vload(v2); else if (l === "amenities") vload(vsoc); });
-      b.addEventListener("click", function () { if (mode !== "hub") return; if (l === "rooftop") go(); else if (l === "amenities") goSocial(); });
+      b.addEventListener("pointerenter", function () { if (l === "rooftop") vload(v2); else if (l === "amenities") vload(vsoc); else pubFlyPre(l); });
+      b.addEventListener("click", function () { if (mode !== "hub" || pubFlying) return; if (l === "rooftop") go(); else if (l === "amenities") goSocial(); else pubFlyGo(l); });
     });
 
     gid("pubFilm").addEventListener("click", function () { film(true); });
@@ -3307,7 +3403,7 @@ button.rl:hover { filter: brightness(1.22); }
     addEventListener("keydown", function (e) { if (mode === "floor" && planGate && /^(ArrowDown|ArrowRight|PageDown| )$/.test(e.key)) { e.preventDefault(); startTour(); } else if (tour) moved = true; }, true);
 
     (function loop() {
-      pub.classList.toggle("off", mode !== "hub");
+      pub.classList.toggle("off", mode !== "hub" || !!pubFlying);
       var onPlan = mode === "floor" && planGate && !planLeaving, onTour = mode === "floor" && tour && !moved && !wTele;
       cue.classList.toggle("on", onPlan || onTour); cue.classList.toggle("lt", onTour);
       var t = onTour ? "Scroll to walk through" : "Scroll to start the virtual tour"; if ((onPlan || onTour) && cueT.textContent !== t) cueT.textContent = t;

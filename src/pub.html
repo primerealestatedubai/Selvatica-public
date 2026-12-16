@@ -11,7 +11,7 @@
     <div class="pp-rule"></div>
     <h2 class="pp-h">Explore the Lifestyle</h2>
     <div class="cg">
-      <button type="button" class="cd lf idle" data-l="lobby"><img src="pub_lobby.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M3 19h18M5 19a7 7 0 0 1 14 0M12 9.5V8M10 8h4"/></svg><span class="a">Lobby</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+      <button type="button" class="cd lf" data-l="lobby"><img src="pub_lobby.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M3 19h18M5 19a7 7 0 0 1 14 0M12 9.5V8M10 8h4"/></svg><span class="a">Lobby</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button type="button" class="cd lf" data-l="rooftop"><img src="pub_rooftop.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M8 15V5a2 2 0 0 1 4 0M14 15V5a2 2 0 0 1 4 0M8 8h6M8 12h6"/><path d="M2 18q2.5-2 5 0t5 0t5 0t5 0M2 21.5q2.5-2 5 0t5 0t5 0t5 0"/></svg><span class="a">Rooftop</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button type="button" class="cd lf" data-l="amenities"><img src="pub_amenities.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M4.5 9.5l5-5M14.5 19.5l5-5M3 11l2-2M13 21l2-2M9 3l2 2M19 13l2 2"/></svg><span class="a">Amenities</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <button type="button" class="cd lf idle" data-l="fb"><img src="pub_fb.webp" alt="" draggable="false"><span class="tx"><svg viewBox="0 0 24 24"><path d="M6 3v6a2 2 0 0 0 4 0V3M8 3v18M8 11v10M17 3c-2.2 1.6-2.6 6.4-.5 9H17v9"/></svg><span class="a">F&amp;B Outlets</span></span><svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
@@ -55,4 +55,11 @@
     <video id="pubIntroV" muted playsinline preload="auto"></video>
     <div class="lg"><img src="logo_selvatica.png" alt="" draggable="false"><i></i></div>
     <button class="skip" type="button">Skip intro</button>
+  </div>
+
+  <div id="pubFly" aria-hidden="true">
+    <video id="pubFlyF" muted playsinline preload="none"></video>
+    <video id="pubFlyR" muted playsinline preload="none"></video>
+    <div id="pubFlyCap"></div>
+    <button id="pubFlyBack" type="button">&larr; Back to Building</button>
   </div>

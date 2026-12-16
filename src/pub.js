@@ -11,6 +11,67 @@
     if (typeof XLAB !== "undefined" && typeof xEls !== "undefined") xEls.forEach(function (x) { if (x.r.ai === undefined && !(x.k === "main" && /^(Pool|Terrace)$/.test(x.r.t))) x.el.classList.add("nopic"); });   // top view buttons without a picture yet
   })();
 
+  // ---- Lobby and F&B: a flight from the building into the area (one clip), "Back to Building" plays it backwards (a second clip) ----
+  //      Lobby: building → close-up of the entrance → the lobby. F&B: the camera goes round to the right side of the building, then down to the shops.
+  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" } };   // F&B joins once its clip is approved
+  var pubFlying = null, pubFlyEnd = false;
+  var flyBox = gid("pubFly"), flyF = gid("pubFlyF"), flyR = gid("pubFlyR"), flyCap = gid("pubFlyCap"), flyBack = gid("pubFlyBack");
+  var flySides = [document.createElement("canvas"), document.createElement("canvas")];
+  flySides.forEach(function (c) { c.className = "side pubSide"; c.setAttribute("aria-hidden", "true"); flyBox.insertBefore(c, flyF); });
+  function flyPlace() {                                  // the clips sit exactly where the building picture is, with its soft edges
+    var r = tower.getBoundingClientRect();
+    [flyF, flyR].forEach(function (v) { v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.width = r.width + "px"; v.style.height = r.height + "px";
+      v.style.webkitMaskImage = v.style.maskImage = tower.style.maskImage || "none"; });
+  }
+  function flySidesDraw(v) {                             // a window wider than the picture: the clip's own edges, mirrored and blurred, as the page does
+    var r = tower.getBoundingClientRect(), ox = r.left, oy = r.top, W = r.width, Hh = r.height, h = innerHeight;
+    if (ox <= 0.5 || !v || v.readyState < 2) { flySides.forEach(function (c) { c.style.display = "none"; }); return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(ox) + pad + FP + 3;
+    [[flySides[0], -pad, ox + pad, ox + pad], [flySides[1], ox + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
+      var c = a[0], ctx = c.getContext("2d");
+      c.style.display = "block"; c.style.left = a[1] + "px"; c.style.top = -pad + "px"; c.style.width = sw + "px"; c.style.height = h + 2 * pad + "px";
+      var cw = Math.round(sw * dpr), chh = Math.round((h + 2 * pad) * dpr);
+      if (c.width !== cw || c.height !== chh) { c.width = cw; c.height = chh; }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, sw, h + 2 * pad);
+      ctx.drawImage(v, a[3], oy + pad, W, Hh); smear(ctx, v, a[3], oy + pad, W, Hh, pad);
+      ctx.save(); ctx.translate(a[2], 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, oy + pad, W, Hh); smear(ctx, v, 0, oy + pad, W, Hh, pad); ctx.restore();
+    });
+  }
+  (function flyLoop() { if (pubFlying) { var v = flyR.classList.contains("show") ? flyR : flyF.classList.contains("show") ? flyF : null; flySidesDraw(v); } requestAnimationFrame(flyLoop); })();
+  function pubFlyPre(k) {                               // hovering the card starts loading its flight
+    var c = PUBFLY[k]; if (!c || pubFlying) return;
+    if (flyF.getAttribute("src") !== c.f) { flyF.preload = "auto"; flyF.src = c.f; flyF.load(); }
+  }
+  function flyShow(v, other) { v.classList.add("show"); other.classList.remove("show"); }
+  function pubFlyGo(k) {
+    var c = PUBFLY[k]; if (!c || pubFlying || mode !== "hub") return;
+    pubFlying = k; pubFlyEnd = false; flyCap.textContent = c.t; flyBox.classList.remove("end");
+    pubFlyPre(k); flyPlace();
+    flyR.preload = "auto"; if (flyR.getAttribute("src") !== c.r) { flyR.src = c.r; flyR.load(); }
+    var start = function () {
+      if (pubFlying !== k) return;
+      try { flyF.currentTime = 0; } catch (e) {}
+      flyBox.classList.add("on"); flyBox.setAttribute("aria-hidden", "false"); flyShow(flyF, flyR);
+      var p = flyF.play(); if (p && p.catch) p.catch(function () {});
+    };
+    if (flyF.readyState >= 2) start(); else flyF.addEventListener("loadeddata", start, { once: true });
+  }
+  flyF.addEventListener("ended", function () { if (!pubFlying) return; pubFlyEnd = true; flyBox.classList.add("end"); setTimeout(function () { if (pubFlyEnd) flyBack.focus({ preventScroll: true }); }, 500); });
+  function pubFlyBackGo() {
+    if (!pubFlying || !pubFlyEnd) return; pubFlyEnd = false; flyBox.classList.remove("end");
+    var run = function () { try { flyR.currentTime = 0; } catch (e) {} flyShow(flyR, flyF); var p = flyR.play(); if (p && p.catch) p.catch(flyDone); };
+    if (flyR.readyState >= 2) run(); else flyR.addEventListener("loadeddata", run, { once: true });
+  }
+  function flyDone() {                                   // back on the building: the overlay goes, the boxes come back
+    flyBox.classList.remove("on", "end"); flyBox.setAttribute("aria-hidden", "true"); flyF.classList.remove("show"); flyR.classList.remove("show");
+    flySides.forEach(function (c) { c.style.display = "none"; }); pubFlying = null; pubFlyEnd = false;
+  }
+  flyR.addEventListener("ended", function () { if (pubFlying) flyDone(); });
+  flyBack.addEventListener("click", pubFlyBackGo);
+  addEventListener("resize", function () { if (pubFlying) flyPlace(); });
+  addEventListener("keydown", function (e) { if (pubFlying && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); pubFlyBackGo(); } }, true);
+  ["wheel", "touchstart", "touchmove", "pointerdown"].forEach(function (ev) { flyBox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
@@ -80,11 +141,11 @@
         if (u === "80") goFloor20(20); else if (u === "110") goFloor(); else say("The " + u + " m² residence will be released soon");
       });
     });
-    // lifestyle: Rooftop flies to the rooftop, Amenities to the social terrace; Lobby and F&B have no animation yet
+    // lifestyle: Rooftop flies to the rooftop, Amenities to the social terrace, Lobby and F&B fly into their area (pubFlyGo)
     [].forEach.call(pub.querySelectorAll(".cd[data-l]"), function (b) {
       var l = b.getAttribute("data-l");
-      b.addEventListener("pointerenter", function () { if (l === "rooftop") vload(v2); else if (l === "amenities") vload(vsoc); });
-      b.addEventListener("click", function () { if (mode !== "hub") return; if (l === "rooftop") go(); else if (l === "amenities") goSocial(); });
+      b.addEventListener("pointerenter", function () { if (l === "rooftop") vload(v2); else if (l === "amenities") vload(vsoc); else pubFlyPre(l); });
+      b.addEventListener("click", function () { if (mode !== "hub" || pubFlying) return; if (l === "rooftop") go(); else if (l === "amenities") goSocial(); else pubFlyGo(l); });
     });
 
     gid("pubFilm").addEventListener("click", function () { film(true); });
@@ -121,7 +182,7 @@
     addEventListener("keydown", function (e) { if (mode === "floor" && planGate && /^(ArrowDown|ArrowRight|PageDown| )$/.test(e.key)) { e.preventDefault(); startTour(); } else if (tour) moved = true; }, true);
 
     (function loop() {
-      pub.classList.toggle("off", mode !== "hub");
+      pub.classList.toggle("off", mode !== "hub" || !!pubFlying);
       var onPlan = mode === "floor" && planGate && !planLeaving, onTour = mode === "floor" && tour && !moved && !wTele;
       cue.classList.toggle("on", onPlan || onTour); cue.classList.toggle("lt", onTour);
       var t = onTour ? "Scroll to walk through" : "Scroll to start the virtual tour"; if ((onPlan || onTour) && cueT.textContent !== t) cueT.textContent = t;
