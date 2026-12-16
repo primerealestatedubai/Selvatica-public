@@ -15,13 +15,25 @@
   //      Lobby: building → close-up of the entrance → the lobby. F&B: the camera goes round to the right side of the building, then down to the shops.
   var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" } };   // F&B joins once its clip is approved
   var pubFlying = null, pubFlyEnd = false;
-  var flyBox = gid("pubFly"), flyF = gid("pubFlyF"), flyR = gid("pubFlyR"), flyCap = gid("pubFlyCap"), flyBack = gid("pubFlyBack");
+  var flyBox = gid("pubFly"), flyF = gid("pubFlyF"), flyR = gid("pubFlyR"), flyBack = gid("pubFlyBack");
   var flySides = [document.createElement("canvas"), document.createElement("canvas")];
   flySides.forEach(function (c) { c.className = "side pubSide"; c.setAttribute("aria-hidden", "true"); flyBox.insertBefore(c, flyF); });
-  function flyPlace() {                                  // the clips sit exactly where the building picture is, with its soft edges
-    var r = tower.getBoundingClientRect();
-    [flyF, flyR].forEach(function (v) { v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.width = r.width + "px"; v.style.height = r.height + "px";
-      v.style.webkitMaskImage = v.style.maskImage = tower.style.maskImage || "none"; });
+  // the clip starts exactly where the building picture is (soft edges, the page's mirrored sides), then grows to fill the whole window as the
+  // camera moves in, so the lobby never shows mirrored sides; the way back shrinks it again onto the building picture
+  var flyGrow = 0;
+  function flyEase(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  function flyPlace() {
+    var r = tower.getBoundingClientRect(), w = innerWidth, h = innerHeight;
+    var cs = Math.max(w / r.width, h / r.height, 1), cw = r.width * cs, ch = r.height * cs;      // the same picture covering the window
+    var g = flyGrow, L = r.left + ((w - cw) / 2 - r.left) * g, T = r.top + ((h - ch) / 2 - r.top) * g, W = r.width + (cw - r.width) * g, H = r.height + (ch - r.height) * g;
+    var m = g > 0.999 ? "none" : (tower.style.maskImage || "none");
+    [flyF, flyR].forEach(function (v) { v.style.left = L + "px"; v.style.top = T + "px"; v.style.width = W + "px"; v.style.height = H + "px";
+      v.style.webkitMaskImage = v.style.maskImage = m; });
+    flySides.forEach(function (c) { c.style.opacity = String(1 - g); });
+  }
+  function flyGrowAt(v) {                               // forward: grows over 0.2-2.2 s; back: shrinks over the last 2.2-0.2 s
+    var d = v.duration || 7, t = v.currentTime || 0;
+    return v === flyR ? 1 - flyEase((t - (d - 2.2)) / 2) : flyEase((t - 0.2) / 2);
   }
   function flySidesDraw(v) {                             // a window wider than the picture: the clip's own edges, mirrored and blurred, as the page does
     var r = tower.getBoundingClientRect(), ox = r.left, oy = r.top, W = r.width, Hh = r.height, h = innerHeight;
@@ -37,7 +49,8 @@
       ctx.save(); ctx.translate(a[2], 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, oy + pad, W, Hh); smear(ctx, v, 0, oy + pad, W, Hh, pad); ctx.restore();
     });
   }
-  (function flyLoop() { if (pubFlying) { var v = flyR.classList.contains("show") ? flyR : flyF.classList.contains("show") ? flyF : null; flySidesDraw(v); } requestAnimationFrame(flyLoop); })();
+  (function flyLoop() { if (pubFlying) { var v = flyR.classList.contains("show") ? flyR : flyF.classList.contains("show") ? flyF : null;
+    if (v) { flyGrow = flyGrowAt(v); flyPlace(); } if (flyGrow < 0.999) flySidesDraw(v); else flySides.forEach(function (c) { c.style.display = "none"; }); } requestAnimationFrame(flyLoop); })();
   function pubFlyPre(k) {                               // hovering the card starts loading its flight
     var c = PUBFLY[k]; if (!c || pubFlying) return;
     if (flyF.getAttribute("src") !== c.f) { flyF.preload = "auto"; flyF.src = c.f; flyF.load(); }
@@ -45,8 +58,8 @@
   function flyShow(v, other) { v.classList.add("show"); other.classList.remove("show"); }
   function pubFlyGo(k) {
     var c = PUBFLY[k]; if (!c || pubFlying || mode !== "hub") return;
-    pubFlying = k; pubFlyEnd = false; flyCap.textContent = c.t; flyBox.classList.remove("end");
-    pubFlyPre(k); flyPlace();
+    pubFlying = k; pubFlyEnd = false; flyBox.classList.remove("end");
+    pubFlyPre(k); flyGrow = 0; flyPlace();
     flyR.preload = "auto"; if (flyR.getAttribute("src") !== c.r) { flyR.src = c.r; flyR.load(); }
     var start = function () {
       if (pubFlying !== k) return;
@@ -64,7 +77,7 @@
   }
   function flyDone() {                                   // back on the building: the overlay goes, the boxes come back
     flyBox.classList.remove("on", "end"); flyBox.setAttribute("aria-hidden", "true"); flyF.classList.remove("show"); flyR.classList.remove("show");
-    flySides.forEach(function (c) { c.style.display = "none"; }); pubFlying = null; pubFlyEnd = false;
+    flySides.forEach(function (c) { c.style.display = "none"; }); pubFlying = null; pubFlyEnd = false; flyGrow = 0;
   }
   flyR.addEventListener("ended", function () { if (pubFlying) flyDone(); });
   flyBack.addEventListener("click", pubFlyBackGo);
