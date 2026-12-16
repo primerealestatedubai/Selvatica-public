@@ -296,6 +296,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 .plan { position: absolute; left: 0; top: 0; max-width: none; display: block; opacity: 0; pointer-events: none; transition: opacity .9s cubic-bezier(.4, 0, .2, 1); }
 .plan.on { opacity: 1; }
 #planTop { z-index: 1; }
+#topimg { z-index: 3; }
 #areas { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s ease; overflow: visible; }
 #areas.on { opacity: 1; }
 .area { fill: #cfd6de; fill-opacity: 0; transition: fill-opacity .35s ease; }
@@ -328,15 +329,15 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #spotTip .t { font-size: 17px; letter-spacing: .02em; }
 
 #cta {
-  position: absolute; left: 50%; bottom: max(30px, env(safe-area-inset-bottom, 0px)); z-index: 4; transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
-  font: 500 12px/1 var(--font-body); letter-spacing: .22em; text-transform: uppercase; color: var(--cream); white-space: nowrap; cursor: pointer;
-  padding: 16px 30px; border-radius: 999px;
+  position: absolute; left: var(--m); bottom: max(30px, env(safe-area-inset-bottom, 0px)); z-index: 5; transform: translate(0, 12px); opacity: 0; pointer-events: none;
+  font: 500 calc(17px * var(--ps)) / 1 var(--font-body); letter-spacing: .01em; text-transform: none; color: #fff; white-space: nowrap; cursor: pointer;
+  padding: calc(13px * var(--ps)) calc(26px * var(--ps)); border-radius: 999px;
   background: var(--blue); border: 1px solid var(--blue-edge); color: #fff;
   box-shadow: var(--blue-shadow);
   -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
   transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1), background .2s ease, border-color .2s ease;
 }
-#cta.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#cta.on { opacity: 1; transform: none; pointer-events: auto; }
 #cta:hover { filter: brightness(1.15); }
 #cta:focus-visible, #floorsw button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
@@ -358,7 +359,6 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 @media (max-width: 560px) {
   #floorsw { top: calc(max(24px, env(safe-area-inset-top, 0px)) + 52px); }
   #floorsw button { min-width: 104px; padding: 11px 16px; font-size: 10px; letter-spacing: .14em; }
-  #cta { padding: 14px 22px; font-size: 11px; letter-spacing: .18em; }
 }
 
 /* View availability: a faint gray / blueprint overlay on top of the unchanged photo (nothing moves or zooms), and each floor's 3 units are shaded green (available) or red (not available) */
@@ -527,6 +527,21 @@ button.rl:hover { filter: brightness(1.22); }
 .rb svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .rb-sep { width: 1px; height: 46px; background: rgba(255, 255, 255, .6); }
 .rb:focus-visible, button.rl:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+#xscr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .55s ease; font-family: var(--font-body); }
+#xscr.on { opacity: 1; }
+#xsvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#xsvg line { stroke: #fff; stroke-width: 1.6; opacity: .95; }
+#xsvg circle { fill: #fff; stroke: rgba(10, 24, 50, .45); stroke-width: 1; }
+#xscr [data-p] { opacity: 0; pointer-events: none !important; transition: opacity .45s ease, filter .2s ease; }
+#xscr[data-p="main"] [data-p="main"], #xscr[data-p="top"] [data-p="top"] { opacity: 1; }
+#xscr[data-p="main"].on button[data-p="main"], #xscr[data-p="top"].on button[data-p="top"] { pointer-events: auto !important; }
+#sscr { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .55s ease; font-family: var(--font-body); }
+#sscr.on { opacity: 1; }
+#sscr:not(.on) * { pointer-events: none !important; }
+#ssvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+#ssvg line { stroke: #fff; stroke-width: 1.6; opacity: .95; }
+#ssvg circle { fill: #fff; stroke: rgba(10, 24, 50, .45); stroke-width: 1; }
+.rl.two { padding: 6px 24px 6px 16px; } .rl.two span { font-size: 18px; line-height: 23px; }   /* the two-line label (Children's Playground) */
 
 /* pop-ups: an area of the rooftop, and the request form */
 .ov { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; background: rgba(10, 16, 28, .5); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
@@ -605,6 +620,74 @@ button.rl:hover { filter: brightness(1.22); }
 .m-submit:hover { filter: brightness(1.15); }
 .m-submit svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .m-foot { margin: 12px 0 0; text-align: center; font: 400 14px/1.2 var(--font-body); }
+
+/* Personalized proposal: the sheet (#prmodal) and the small details form (#pdmodal) */
+#prmodal .card { display: grid; grid-template-columns: 282px minmax(0, 1fr); width: 1200px; height: 800px; border-radius: 22px; overflow: hidden; background: linear-gradient(135deg, #faf4e8, #f3eadb); color: #2b2418; box-shadow: 0 30px 90px rgba(0, 0, 0, .4); font-family: var(--font-body); }
+.pr-side { position: relative; display: flex; flex-direction: column; align-items: center; padding: 50px 30px 40px; color: #fff; background: #4f78a8 url(modal_bld.webp) 50% 78% / cover no-repeat; }
+.pr-side::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 40, 84, .34) 0%, rgba(14, 40, 84, 0) 38%, rgba(10, 28, 62, .86) 100%); }
+.pr-side > * { position: relative; }
+.pr-side .lg1 { width: 150px; display: block; filter: drop-shadow(0 2px 10px rgba(0, 20, 50, .35)); }
+.pr-side .rule { display: block; width: 74px; height: 1px; margin: 16px 0 20px; background: rgba(255, 255, 255, .7); }
+.pr-side .lg2 { width: 150px; display: block; filter: drop-shadow(0 2px 10px rgba(0, 20, 50, .35)); }
+.pr-side h3 { margin: auto 0 0; align-self: flex-start; font: 500 46px/1.04 var(--font-display); text-shadow: 0 2px 16px rgba(0, 20, 50, .4); }
+.pr-side h3 + i { display: block; align-self: flex-start; width: 52px; height: 2px; margin-top: 20px; background: rgba(246, 239, 224, .85); }
+.pr-main { position: relative; padding: 28px 28px 20px 40px; display: flex; flex-direction: column; min-width: 0; }
+.pr-id { position: absolute; top: 20px; right: 70px; font: 400 14px/1 var(--font-body); letter-spacing: .12em; }
+#prmodal .x { top: 14px; right: 14px; width: 38px; height: 38px; }
+.pr-top { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px; margin-top: 18px; height: 436px; }
+.pr-l h2 { margin: 0; font: 500 60px/1 var(--font-display); letter-spacing: -.005em; }
+.pr-eye { margin-top: 12px; font: 500 14px/1 var(--font-body); letter-spacing: .36em; text-transform: uppercase; }
+.pr-plan { margin-top: 20px; height: 296px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(43, 36, 24, .1); }
+.pr-plan img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pr-r { display: flex; flex-direction: column; min-width: 0; }
+.pr-price { padding: 12px 22px 13px; border-radius: 14px; background: #efe6d3; border: 1px solid rgba(43, 36, 24, .1); }
+.pr-price small { display: block; font: 600 14px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; }
+.pr-price b { display: block; margin-top: 7px; font: 500 50px/1 var(--font-display); color: #1f4a86; font-variant-numeric: lining-nums; white-space: nowrap; }
+.pr-price span { display: block; margin-top: 7px; font: 400 15px/1 var(--font-body); letter-spacing: .2em; }
+.pr-feat { list-style: none; margin: 10px 0 0; padding: 0 0 0 6px; display: grid; gap: 0; }
+.pr-feat li { display: flex; align-items: center; gap: 22px; height: 30px; font: 400 17px/1 var(--font-body); }
+.pr-feat li svg { width: 30px; height: 30px; flex: none; fill: none; stroke: #1f4a86; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.pr-inc { margin-top: auto; padding: 11px 18px 13px; border-radius: 14px; background: #e3eaf3; border: 1px solid rgba(31, 74, 134, .14); }
+.pr-inc h4 { margin: 0 0 9px; font: 600 14px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; color: #1f4a86; }
+.pr-inc ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px 14px; }
+.pr-inc li { display: flex; align-items: center; gap: 9px; font: 400 14px/1.1 var(--font-body); }
+.pr-inc li i { width: 18px; height: 18px; flex: none; border-radius: 50%; background: #1f4a86; display: flex; align-items: center; justify-content: center; }
+.pr-inc li i svg { width: 11px; height: 11px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pr-h { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid rgba(43, 36, 24, .14); font: 600 14px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; }
+.pr-pp { display: flex; align-items: center; gap: 0; margin-top: 12px; }
+.pr-st { position: relative; flex: 1; min-width: 0; padding: 18px 8px 11px; border-radius: 12px; text-align: center; background: rgba(255, 255, 255, .45); border: 1px solid rgba(43, 36, 24, .14); }
+.pr-st em { position: absolute; left: 50%; top: -14px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: linear-gradient(180deg, #2f609f, #1f4a86); color: #fff; font: 500 14px/28px var(--font-body); font-style: normal; }
+.pr-st b { display: block; font: 400 15px/1.1 var(--font-body); }
+.pr-st small { display: block; margin-top: 3px; font: 400 11.5px/1.1 var(--font-body); }
+.pr-st span { display: block; margin-top: 5px; font: 500 23px/1 var(--font-display); font-variant-numeric: lining-nums; white-space: nowrap; }
+.pr-st.nosub span { margin-top: 9px; }
+.pr-gt { flex: none; width: 24px; display: flex; justify-content: center; } .pr-gt svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pr-dl { display: flex; align-items: center; justify-content: center; gap: 16px; width: 51%; margin: 18px auto 0; padding: 16px 20px; border-radius: 14px; border: 0; cursor: pointer; font: 500 26px/1 var(--font-display); color: #f6efe0; background: linear-gradient(180deg, #2f609f, #1f4a86); box-shadow: 0 6px 18px rgba(31, 74, 134, .28); transition: filter .2s ease; }
+.pr-dl:hover { filter: brightness(1.15); }
+.pr-dl svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pr-foot { display: flex; align-items: center; justify-content: center; gap: 9px; margin: auto 0 0; padding-top: 10px; font: 400 13.5px/1.2 var(--font-body); } .pr-foot svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+#pdmodal .card { width: 560px; padding: 30px 38px 32px; border-radius: 22px; background: #f8f2e6; color: #2b2418; box-shadow: 0 30px 90px rgba(0, 0, 0, .4); font-family: var(--font-body); }
+#pdmodal .x { top: 14px; right: 14px; width: 36px; height: 36px; background: transparent; } #pdmodal .x:hover { background: rgba(43, 36, 24, .08); }
+.pd-lg { display: block; width: 118px; margin: 0 auto; }
+.pd-rule { height: 1px; margin: 14px 0 22px; background: rgba(43, 36, 24, .3); }
+#pdmodal h2 { margin: 0; text-align: center; font: 500 44px/1.05 var(--font-display); }
+.pd-sub { margin: 12px 0 24px; text-align: center; font: 400 13px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; }
+.pd-sec { margin: 0 0 12px; font: 600 16px/1 var(--font-body); letter-spacing: .34em; text-transform: uppercase; color: #1f4a86; }
+.pd-sec.two { margin-top: 22px; padding-top: 20px; border-top: 1px solid rgba(43, 36, 24, .22); }
+.pd-g { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.pd-g .full { grid-column: 1 / -1; }
+.pd-f label { display: block; font: 400 16.5px/1 var(--font-body); } .pd-f label b { color: #c0392b; font-weight: 600; }
+.pd-i { position: relative; margin-top: 8px; }
+.pd-i svg { position: absolute; left: 16px; top: 50%; width: 22px; height: 22px; margin-top: -11px; fill: none; stroke: #2b2418; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.pd-i input { display: block; width: 100%; box-sizing: border-box; padding: 13px 14px 13px 52px; border-radius: 12px; border: 1px solid rgba(43, 36, 24, .28); background: rgba(255, 255, 255, .55); font: 400 16.5px/1.2 var(--font-body); color: #2b2418; }
+.pd-i input::placeholder { color: rgba(43, 36, 24, .5); }
+.pd-i input:focus { outline: 2px solid rgba(31, 74, 134, .6); outline-offset: 1px; background: #fff; }
+.pd-f.bad .pd-i input { border-color: #c0392b; }
+.pd-e { display: none; margin-top: 6px; font: 400 13px/1.2 var(--font-body); color: #c0392b; } .pd-f.bad .pd-e { display: block; }
+.pd-note { margin: 10px 0 0; font: italic 400 14px/1.3 var(--font-body); color: rgba(43, 36, 24, .72); }
+#pdmodal .m-submit { margin-top: 22px; font-size: 25px; }
+.pd-ok { display: none; margin: 14px 0 0; text-align: center; font: 500 15px/1.3 var(--font-body); color: #1f4a86; } .pd-ok.on { display: block; }
+@media (max-width: 760px) { #prmodal .card { grid-template-columns: 1fr; width: min(1200px, 96vw); height: auto; max-height: 94vh; overflow: auto; } .pr-side { display: none; } .pr-main { padding: 24px 18px 18px; } .pr-id { position: static; margin-bottom: 8px; } .pr-top { grid-template-columns: 1fr; height: auto; } .pr-pp { flex-direction: column; gap: 14px; } .pr-st { width: 100%; box-sizing: border-box; } .pr-gt { display: none; } .pr-dl { width: 100%; box-sizing: border-box; } #pdmodal .card { width: min(560px, 96vw); padding: 24px 20px; box-sizing: border-box; max-height: 94vh; overflow: auto; } .pd-g { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { #omodal .card { grid-template-columns: 1fr; width: min(1100px, 96vw); max-height: 94vh; overflow: auto; } #omodal .m-body { padding: 24px 20px 20px; } #omodal .m-body h2 { font-size: 40px; } .o-sum { display: grid; grid-template-columns: 1fr; gap: 12px; } .o-plan { width: 100%; height: 130px; } .o-ask { border-left: 0; padding-left: 0; } .o-row, .o-c { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { #modal .card { grid-template-columns: 1fr; width: min(1100px, 96vw); max-height: 94vh; overflow: auto; transform-origin: 50% 50%; } .m-img { display: none; } .m-body { padding: 24px 20px 20px; } .m-body h2 { font-size: 42px; } .m-grid { grid-template-columns: 1fr; } .m-radios { gap: 18px; flex-wrap: wrap; } }
 
@@ -708,7 +791,28 @@ button.rl:hover { filter: brightness(1.22); }
 <style id="pubCss">
 /* ---- Public page: the two glass boxes, the film pop-up, the plan cue ---- */
 /* the developer controls are not part of the public page */
-#ui, #req, #pscr, #tbar, #tbHint, #rscr, #cta, #floorsw, #spHint, #glass, #scrollCue, #availSvg { display: none !important; }
+#ui, #req, #pscr, #tbar, #tbHint, #rbtns, #spHint, #glass, #scrollCue, #availSvg { display: none !important; }
+/* rooftop: Pool and Terrace on the corner view (no Gym), and one "Show top view" button; the top view keeps its level switch and "Back to Corner View" */
+#stage[data-scr="roof"] #cta { display: block !important; }
+/* on the corner view "Show top view" is the main action: a bigger button centred at the bottom ("Back to Corner View" on the top view stays bottom-left) */
+#stage[data-scr="roof"] #cta {
+  left: 50%; bottom: max(34px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px);
+  font-size: calc(21px * var(--ps)); font-weight: 600; letter-spacing: .02em;
+  padding: calc(18px * var(--ps)) calc(46px * var(--ps));
+}
+#stage[data-scr="roof"] #cta.on { transform: translate(-50%, 0); }
+#rlabs .rl:nth-child(3), #rsvg line:nth-of-type(3), #rsvg circle:nth-of-type(3) { display: none; }
+#xscr button.rl.nopic { cursor: default; }
+
+/* the picture pop-up of an area */
+#pubPic { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 9, 15, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+#pubPic.on { opacity: 1; pointer-events: auto; }
+#pubPic .card { position: relative; width: min(1180px, 92vw, calc(84vh * 16 / 9)); border-radius: 20px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .3); box-shadow: 0 30px 90px rgba(0, 0, 0, .55); transform: scale(.96); transition: transform .45s cubic-bezier(.2, .8, .2, 1); background: #1b2028; }
+#pubPic.on .card { transform: none; }
+#pubPic img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+#pubPic .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 28px 22px; background: linear-gradient(180deg, rgba(10, 14, 20, 0), rgba(10, 14, 20, .65)); font: 500 30px/1.1 var(--font-display); color: #fff; letter-spacing: .01em; pointer-events: none; }
+#pubPic .x { position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .5); background: rgba(20, 26, 34, .45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #fff; cursor: pointer; display: grid; place-items: center; }
+#pubPic .x svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; }
 
 #pub { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: var(--font-body); color: var(--cream); --m: clamp(20px, 2.4vw, 56px); --k: 1; transition: opacity .5s ease; }
 #pub.off { opacity: 0; }
@@ -868,11 +972,13 @@ button.rl:hover { filter: brightness(1.22); }
   <video id="vp" class="vid" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="vsoc" class="vid" src="social.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="vsocr" class="vid" src="social_r.mp4" muted playsinline preload="none" aria-hidden="true"></video>
-  <video id="v3" class="vid" muted playsinline preload="none" aria-hidden="true"></video>
+  <img id="socimg" class="vid" alt="" draggable="false">
+  <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v5" class="vid" src="stage30_v3.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <img id="planMain" class="plan" src="plan_main.webp" alt="Main floor of the rooftop amenities, seen from above" draggable="false">
   <img id="planTop" class="plan" src="plan_top.webp" alt="Top floor of the rooftop amenities, seen from above" draggable="false">
+  <img id="topimg" class="vid" alt="" draggable="false">
   <svg id="areas" viewBox="0 0 1670 942" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter></defs><g id="areaG"></g></svg>
   <div id="shade" aria-hidden="true"></div>
   <div id="ui" class="nocard">
@@ -942,6 +1048,8 @@ button.rl:hover { filter: brightness(1.22); }
     <div id="rlabs"></div>
     <div id="rbtns"><button class="rb" id="rbMain" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Main Level</button><i class="rb-sep"></i><button class="rb" id="rbTop" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>Explore Upper Level</button></div>
   </div>
+  <div id="sscr"><svg id="ssvg" aria-hidden="true"></svg><div id="slabs"></div></div>
+  <div id="xscr" data-p="main"><svg id="xsvg" aria-hidden="true"></svg><div id="xlabs"></div></div>
   <div id="glass"></div>
 <div id="pub">
   <img id="pubLogo" src="logo_prime_white.png" alt="Prime PropTech AI" draggable="false">
@@ -993,6 +1101,7 @@ button.rl:hover { filter: brightness(1.22); }
 </div>
 <button type="button" id="pubCue"><span>Scroll to start the virtual tour</span><i></i></button>
 <div id="pubVid" role="dialog" aria-label="Project video" aria-hidden="true"><div class="box"><div id="pubVidBox"></div><div id="pubVidHit"></div><div class="vctl"><button type="button" id="pubPP" aria-label="Pause"><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></button><button type="button" id="pubSnd" aria-label="Sound off"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="pubPic" role="dialog" aria-label="Area picture" aria-hidden="true"><div class="card"><img id="pubPicI" alt="" draggable="false"><div class="cap" id="pubPicT"></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
 <div id="pubToast" role="status" aria-live="polite"></div>
   <button id="back" type="button" aria-label="Back to the building">← Back</button>
   <button id="cta" type="button">Show top view</button>
@@ -1064,6 +1173,57 @@ button.rl:hover { filter: brightness(1.22); }
   </div>
 </div>
 
+<div id="prmodal" class="ov" aria-hidden="true" role="dialog" aria-label="Your personalized proposal">
+  <div class="card">
+    <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="pr-side">
+      <img class="lg1" src="logo_prime_white.png" alt="Prime PropTech" draggable="false"><i class="rule"></i><img class="lg2" src="logo_selvatica.png" alt="Selvática Residences" draggable="false">
+      <h3>Your Personalized Proposal</h3><i></i>
+    </div>
+    <div class="pr-main">
+      <div class="pr-id" id="prId"></div>
+      <div class="pr-top">
+        <div class="pr-l"><h2 id="prName">Residence</h2><div class="pr-eye">Selv&aacute;tica Residences</div><div class="pr-plan"><img id="prPlan" src="plan20.webp" alt="Floor plan" draggable="false"></div></div>
+        <div class="pr-r">
+          <div class="pr-price"><small>Purchase Price</small><b id="prPrice"></b><span id="prPpm"></span></div>
+          <ul class="pr-feat" id="prFeat"></ul>
+          <div class="pr-inc"><h4>Included in the price</h4><ul>
+            <li><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Fully Finished Residence</li><li><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Built-in Closets</li>
+            <li><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Fitted Kitchen &amp; Appliances</li><li><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>Air Conditioning</li>
+          </ul></div>
+        </div>
+      </div>
+      <div class="pr-h">Payment Plan</div>
+      <div class="pr-pp" id="prPP"></div>
+      <button class="pr-dl" id="prDl" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6V3Z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Download My Proposal</button>
+      <p class="pr-foot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Illustrative proposal. Final pricing and payment terms are subject to developer confirmation.</p>
+    </div>
+  </div>
+</div>
+
+<div id="pdmodal" class="ov" aria-hidden="true" role="dialog" aria-label="Personalize your proposal">
+  <div class="card">
+    <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <img class="pd-lg" src="logo_prime_black.png" alt="Prime PropTech" draggable="false">
+    <div class="pd-rule"></div>
+    <form id="pdForm" novalidate>
+      <h2>Personalize Your Proposal</h2>
+      <p class="pd-sub" id="pdSub">Selv&aacute;tica Residences</p>
+      <div class="pd-sec">Client Information</div>
+      <div class="pd-g">
+        <div class="pd-f full"><label for="pdName">Full Name <b>*</b></label><div class="pd-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><input id="pdName" type="text" autocomplete="name" placeholder="Enter client&rsquo;s full name"></div><div class="pd-e">Please enter the client&rsquo;s full name.</div></div>
+        <div class="pd-f"><label for="pdMail">Email Address <b>*</b></label><div class="pd-i"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg><input id="pdMail" type="email" autocomplete="email" placeholder="Enter email address"></div><div class="pd-e">Please enter a valid email address.</div></div>
+        <div class="pd-f"><label for="pdTel">Phone Number <b>*</b></label><div class="pd-i"><svg viewBox="0 0 24 24"><path d="M6.5 3.5l3 .5 1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5.5 3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2Z"/></svg><input id="pdTel" type="tel" autocomplete="tel" placeholder="+507"></div><div class="pd-e">Please enter a valid phone number.</div></div>
+      </div>
+      <div class="pd-sec two">Property Advisor</div>
+      <div class="pd-f"><label for="pdAdv">Broker / Sales Representative</label><div class="pd-i"><svg viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v1.500M3 13h18"/></svg><input id="pdAdv" type="text" placeholder="Enter advisor&rsquo;s name"></div></div>
+      <p class="pd-note">Optional &mdash; automatically populated when a broker is logged in.</p>
+      <button class="m-submit" type="submit"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10.5l5 5 5-5M4 20h16"/></svg>Generate &amp; Download Proposal</button>
+      <p class="pd-ok" id="pdOk" role="status"></p>
+    </form>
+  </div>
+</div>
+
 <div id="pcc" aria-hidden="true" role="dialog" aria-label="Purchase Command Center">
   <div class="pc-stage">
     <div class="pc-head"><h1 id="pcName">Residence</h1><div class="pc-ttl">Purchase Command Center</div></div>
@@ -1131,7 +1291,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   var stage = document.getElementById("stage"), tower = document.getElementById("tower");
   var availSvg = document.getElementById("availSvg");
-  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), socimg = document.getElementById("socimg"), topimg = document.getElementById("topimg"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
   var WALKS = { 30: {"segs":[{"file":"walk20b_1.mp4","rfile":"walk20b_1r.mp4","frames":817,"dur":34.0417},{"file":"walk20b_2.mp4","rfile":"walk20b_2r.mp4","frames":840,"dur":35.0},{"file":"walk20b_3.mp4","rfile":"walk20b_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":7.0417},{"id":"E02","seg":0,"a":7.0417,"b":13.0417},{"id":"E03","seg":0,"a":13.0417,"b":21.0417},{"id":"E04","seg":0,"a":21.0417,"b":28.0417},{"id":"E05","seg":0,"a":28.0417,"b":34.0417},{"id":"E06","seg":1,"a":0.0,"b":8.0},{"id":"E07","seg":1,"a":8.0,"b":16.0},{"id":"E08","seg":1,"a":16.0,"b":24.0},{"id":"E09","seg":1,"a":16.0,"b":23.9583,"rev":true},{"id":"E10","seg":1,"a":24.0,"b":32.0},{"id":"E11","seg":1,"a":24.0,"b":31.9583,"rev":true},{"id":"E14","seg":1,"a":8.0,"b":15.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":7.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":28.0417,"b":34.0,"rev":true},{"id":"E19","seg":0,"a":21.0417,"b":28.0,"rev":true},{"id":"E20","seg":0,"a":13.0417,"b":21.0,"rev":true},{"id":"E21","seg":0,"a":7.0417,"b":13.0,"rev":true},{"id":"E22","seg":0,"a":0.0,"b":7.0,"rev":true}]}, 20: {"segs":[{"file":"walk20_1.mp4","rfile":"walk20_1r.mp4","frames":719,"dur":29.9583},{"file":"walk20_2.mp4","rfile":"walk20_2r.mp4","frames":792,"dur":33.0},{"file":"walk20_3.mp4","rfile":"walk20_3r.mp4","frames":192,"dur":8.0},{"file":"walk20_4.mp4","rfile":"walk20_4r.mp4","frames":144,"dur":6.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":6.9583},{"id":"E02","seg":0,"a":6.9583,"b":13.9583},{"id":"E03","seg":0,"a":13.9583,"b":21.9583},{"id":"E04","seg":0,"a":21.9583,"b":29.9583},{"id":"K1","seg":3,"a":0.0,"b":6.0},{"id":"K2","seg":3,"a":0.0,"b":5.9583,"rev":true},{"id":"E05","seg":0,"a":21.9583,"b":29.9166,"rev":true},{"id":"E06","seg":1,"a":0.0,"b":6.0},{"id":"E07","seg":1,"a":6.0,"b":14.0},{"id":"E08","seg":1,"a":14.0,"b":22.0},{"id":"E09","seg":1,"a":14.0,"b":21.9583,"rev":true},{"id":"E10","seg":1,"a":22.0,"b":30.0},{"id":"E11","seg":1,"a":22.0,"b":29.9583,"rev":true},{"id":"E14","seg":1,"a":6.0,"b":13.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":5.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":13.9583,"b":21.9166,"rev":true},{"id":"E19","seg":0,"a":6.9583,"b":13.9166,"rev":true},{"id":"E20","seg":0,"a":0.0,"b":6.9166,"rev":true}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
@@ -1174,10 +1334,10 @@ button.rl:hover { filter: brightness(1.22); }
     OY = -(IMG_H * S - h) * 0.5 * k;
     var F = OX > 2 ? Math.min(90, OX * 0.9) : 0;     // the picture's edges fade softly into the blurred sky/sea beside it
     var fade = F ? "linear-gradient(to right, transparent 0, #000 " + F + "px, #000 calc(100% - " + F + "px), transparent 100%)" : "none";
-    lastFade = fade; [tower, v1, v2, vsoc, vsocr].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
+    lastFade = fade; [tower, v1, v2, vsoc, vsocr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -1424,7 +1584,7 @@ button.rl:hover { filter: brightness(1.22); }
   }).catch(function () {});
 
   function onPoint(e) { return;
-    if (mode === "top") { topHover(e); return; }
+    if (mode === "top") return;                       // the plan areas no longer light up on hover: the blue buttons are the way in
     if (!atTop || availOn || locked()) return;
     var r = stage.getBoundingClientRect();
     lastX = e.clientX - r.left; lastY = e.clientY - r.top;
@@ -1497,7 +1657,7 @@ button.rl:hover { filter: brightness(1.22); }
 
 
   // ---- Click the rooftop: clip 1 then clip 2 play as one continuous motion; Back plays it in reverse ----
-  var D1 = 3.0, TOTAL = 6.0, RATE = 3.2;          // seconds per clip (clip 2 frame 0 is clip 1's last frame); playback speed (1 = natural, 6 s in total; 3.2 = about 1.9 s)
+  var D1 = 3.0, TOTAL = 6.0, RATE = 3.8;          // seconds per clip (clip 2 frame 0 is clip 1's last frame); playback speed (1 = natural, 6 s in total; 3.8 = about 1.6 s)
   var mode = "hub", atTop = true, dirty = true, T = 0, P = 0, token = 0, scrubbing = false;
   var backBtn = document.getElementById("back"), shade = document.getElementById("shade"), ui = document.getElementById("ui");
   var fixedAt = (location.search.match(/[?&]at=([0-9.]+)/) || [])[1];
@@ -1539,7 +1699,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   var touchPrimed = false;
   function primeVid(v) { var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {}); }
-  var LOW = [v2, vsoc, vsocr], lowOn = false, wFiles = 0;
+  var LOW = [v2, v3, vsoc, vsocr], lowOn = false, wFiles = 0;
   function lowKick() { if (lowOn) return; lowOn = true; LOW.reduce(function (p, el) { return p.then(function () { return vload(el); }); }, Promise.resolve()); }
   [v1, v5, v7].reduce(function (p, el) { return p.then(function () { return vload(el); }); }, Promise.resolve()).then(function () { setTimeout(lowKick, 12000); });
   function seekTo(el, t) {                        // resolves once the video really shows time t
@@ -1562,7 +1722,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function go() {                                 // forward: native playback, clip 1 then clip 2
     if (mode !== "hub") return;
-                  // the terrace and pool clips are fetched while the camera flies up
+    vload(v3);              // the terrace and pool clips are fetched while the camera flies up
     mode = "play"; atTop = false; var my = ++token;
     setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
     v1.pause(); v2.pause(); v1.playbackRate = v2.playbackRate = RATE;
@@ -1604,7 +1764,7 @@ button.rl:hover { filter: brightness(1.22); }
   // ---- Top view: the corner view tips straight down onto the plan; Main floor / Top floor cross-fade; areas light up on hover ----
   var REGIONS = {"main":[{"id":1,"name":"Pool","pts":[[268,150],[570,150],[570,366],[268,366]]},{"id":2,"name":"Terrace","pts":[[262,368],[572,368],[572,398],[500,398],[500,745],[262,745]]},{"id":3,"name":"Pilates Room","pts":[[500,573],[652,573],[652,732],[500,732]]},{"id":4,"name":"Gym","pts":[[652,573],[1050,573],[1050,732],[652,732]]},{"id":5,"name":"Yoga Rooms","pts":[[1050,573],[1177,573],[1177,732],[1050,732]]},{"id":6,"name":"Beauty Room","pts":[[1177,573],[1242,573],[1242,732],[1177,732]]},{"id":7,"name":"Wellness Center","pts":[[1224,400],[1390,400],[1390,742],[1242,742],[1242,573],[1224,573]]}],"top":[{"id":1,"name":"BBQ Area","pts":[[455,530],[800,530],[800,712],[455,712]]},{"id":2,"name":"Firepit","pts":[[806,500],[925,500],[925,605],[980,605],[980,700],[806,700]]},{"id":3,"name":"Pool","pts":[[983,605],[1378,605],[1378,697],[983,697]]},{"id":4,"name":"Solarium","pts":[[805,372],[1395,372],[1395,605],[925,605],[925,500],[805,500]]}]};   // hover areas, in plan pixels (1670 x 942), named from the labelled plans
   var V3_END = "top";                              // the transition clip lands on the top-level plan, and the top floor stays as the first plan shown
-  var RATE3 = RATE * 0.75, PLAN_W = 1670, PLAN_H = 942;
+  var RATE3 = 3.6, PLAN_W = 1670, PLAN_H = 942;
   var FADE_IN = "opacity .6s cubic-bezier(.4, 0, .2, 1)";   // the plan's fade into and out of the video
   var cta = document.getElementById("cta"), floorsw = document.getElementById("floorsw"), tip = document.getElementById("tip"), areaG = document.getElementById("areaG");
   var s3 = new Scrubber(v3), plan = "main", hotArea = null, groups = {}, tipX = 0, tipY = 0, tipRaf = 0;
@@ -1660,6 +1820,7 @@ button.rl:hover { filter: brightness(1.22); }
     floorsw.setAttribute("data-p", plan);
     [].forEach.call(floorsw.querySelectorAll("button"), function (b) { b.setAttribute("aria-selected", b.getAttribute("data-p") === plan ? "true" : "false"); });
     groups.main.style.display = plan === "main" ? "" : "none"; groups.top.style.display = plan === "top" ? "" : "none";
+    var xs = document.getElementById("xscr"); if (xs) xs.setAttribute("data-p", plan);
   }
   function setPlan(k) {                           // a cross-fade: the top plan fades over the main plan (the main plan never leaves)
     if (mode !== "top" || k === plan) return;
@@ -1680,12 +1841,12 @@ button.rl:hover { filter: brightness(1.22); }
         v3.pause();
         // the plan fades in over the clip's last frame, and the controls appear with it (not after it)
         var fe = lvl === "main" ? planMain : planTop; fe.style.transition = FADE_IN; fe.classList.add("on");
-        plan = lvl === "main" ? "main" : "top"; syncSwitch(); floorsw.classList.add("on"); showCta("Back to corner view");
+        plan = lvl === "main" ? "main" : "top"; syncSwitch(); floorsw.classList.add("on"); showCta("← Back to Corner View");
         setTimeout(function () {
           if (my !== token) return;
           planMain.style.transition = "none"; planMain.classList.add("on"); void planMain.offsetWidth; planMain.style.transition = "";   // main floor waits underneath, hidden
           planTop.style.transition = ""; v3.style.opacity = 0;
-          shade.classList.add("dimmer"); mode = "top"; areasSvg.classList.add("on");
+          shade.classList.add("dimmer"); mode = "top"; areasSvg.classList.add("on"); xscr.classList.add("on"); placeX(); topPre();
         }, 650);
       })();
     });
@@ -1693,7 +1854,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function backCorner() {                         // reverse: (main floor first fades to the top floor), then back to the clip's last frame and the clip runs backwards
     if (mode !== "top") return;
-    mode = "toppl"; var my = ++token; cta.classList.remove("on"); floorsw.classList.remove("on"); setHot(null); areasSvg.classList.remove("on");
+    mode = "toppl"; var my = ++token; cta.classList.remove("on"); floorsw.classList.remove("on"); setHot(null); areasSvg.classList.remove("on"); xscr.classList.remove("on");
     scrubbing = true; v3.pause(); shade.classList.remove("dimmer");
     var d = v3.duration || 4, last = d - 0.06, pre = 0;
     s3.want = last;                               // the scrub helper must not pull the clip back to an old target (0) when the seek to the last frame finishes
@@ -2156,7 +2317,7 @@ button.rl:hover { filter: brightness(1.22); }
   }
   function backClick() {
     if (mode === "floor") { if (tour) backOverview(); else if (planGate) leavePlan(); else backFloor(); }
-    else if (mode === "spot") backSpot(); else if (mode === "social") backSocial(); else back();
+    else if (mode === "spot") backSpot(); else if (mode === "social") backSocial(); else if (mode === "socarea") backSocArea(); else if (mode === "toparea") backTopArea(); else back();
   }
   function tourBuild(lv) {
     var R = ROOMS[lv], u = planUnit(lv), h = '<button type="button" class="tb-cv"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg>Complete View</button>';
@@ -2280,13 +2441,14 @@ button.rl:hover { filter: brightness(1.22); }
 
   // the back button's place and words follow the screen
   function syncScr() {
-    var s = mode === "roof" || mode === "social" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
+    var s = mode === "roof" || mode === "social" || mode === "socaz" || mode === "socarea" || mode === "topaz" || mode === "toparea" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
     if (s !== curScr) {
       curScr = s; stage.setAttribute("data-scr", s);
-      backBtn.textContent = s === "tour" ? "← Back to Floor Plan" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
+      backBtn.textContent = (mode === "topaz" || mode === "toparea") ? "\u2190 Back to Top Floor" : s === "tour" ? "← Back to Floor Plan" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
       if (s === "plan") planCalc();
     }
     rscr.classList.toggle("on", s === "roof" && cta.classList.contains("on"));
+    sscr.classList.toggle("on", mode === "social");
   }
 
   // rooftop labels: positions are fractions of the corner picture; Pool and Terrace open their photo
@@ -2297,7 +2459,7 @@ button.rl:hover { filter: brightness(1.22); }
   ];
   var rlabs = gid("rlabs"), rsvg = gid("rsvg"), rEls = [];
   RLAB.forEach(function (r) {
-    var el = document.createElement(r.go ? "button" : "span"); el.className = "rl"; if (r.go) { el.type = "button"; el.addEventListener("click", function () { goSpot(r.go === "pool"); }); }
+    var el = document.createElement(r.go ? "button" : "span"); el.className = "rl"; if (r.go) { el.type = "button"; el.addEventListener("click", function () { if (mode === "roof") pubPop(r.go === "pool" ? "area_pool.webp" : "area_terrace.webp", r.t); }); }
     el.innerHTML = r.ic + "<span>" + r.t + "</span>"; rlabs.appendChild(el); rEls.push(el);
   });
   function placeRoof() {
@@ -2309,6 +2471,151 @@ button.rl:hover { filter: brightness(1.22); }
       lines += '<line x1="' + lx + '" y1="' + ly + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
     });
     rsvg.innerHTML = lines;
+    if (typeof placeSoc === "function") placeSoc();
+    if (typeof placeX === "function") placeX();
+  }
+
+  // Top view buttons (Main floor / Top floor): fractions of the plan picture; lab = pill centre, dot = what it points at. They do nothing yet when clicked.
+  var XLAB = {
+    main: [
+      { t: "Pool", lab: [0.253, 0.236], dot: [0.253, 0.298], ic: IC.waves },
+      { t: "Terrace", lab: [0.2156, 0.520], dot: [0.2156, 0.628], ic: '<svg viewBox="0 0 24 24"><path d="M4 4h16l-8 9-8-9Z"/><path d="M12 13v7M8 20h8"/></svg>' },
+      { t: "Pilates Room", lab: [0.345, 0.861], dot: [0.345, 0.694], ic: '<svg viewBox="0 0 24 24"><path d="M3 17h18M5.5 17v3M18.5 17v3"/><path d="M6 13.5h12M8 13.5V10.5h8v3"/><circle cx="12" cy="6.5" r="2"/></svg>' },
+      { t: "Gym", lab: [0.509, 0.861], dot: [0.509, 0.694], ic: '<svg viewBox="0 0 24 24"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>' },
+      { t: "Yoga Rooms", lab: [0.653, 0.353], dot: [0.653, 0.694], ic: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 8v4.5M6.5 12.5c2 1.2 3.7 1.2 5.5 0 1.800 1.200 3.500 1.200 5.500 0M4.5 19c3-.8 5-3.500 7.500-3.500s4.500 2.700 7.500 3.500"/></svg>' },
+      { t: "Beauty Room", lab: [0.724, 0.861], dot: [0.724, 0.694], ic: '<svg viewBox="0 0 24 24"><path d="M12 3l1.900 5.100L19 10l-5.100 1.900L12 17l-1.900-5.100L5 10l5.100-1.900Z"/><path d="M19 16v4M17 18h4"/></svg>' },
+      { t: "Wellness Center", lab: [0.797, 0.353], dot: [0.797, 0.556], ic: '<svg viewBox="0 0 24 24"><path d="M12 19c-2.500-2-3.500-4.500-3.500-7S10 6.500 12 4.500c2 2 3.500 5 3.500 7.500s-1 5-3.500 7Z"/><path d="M12 19c-3.500 0-7-2-8.500-6 2.200-.6 4.300-.3 6 .8"/><path d="M12 19c3.500 0 7-2 8.500-6-2.200-.6-4.300-.3-6 .8"/></svg>' }
+    ],
+    top: [
+      { t: "BBQ Area", lab: [0.375, 0.861], dot: [0.375, 0.656], ic: '<svg viewBox="0 0 24 24"><path d="M4.5 10h15a7.5 7.5 0 0 1-15 0Z"/><path d="M8.5 20.5l1.8-3.5M15.5 20.5l-1.8-3.5M9 3.5l.7 2.5M12 2.5V6M15 3.5l-.7 2.5"/></svg>' },
+      { t: "Firepit", lab: [0.548, 0.861], dot: [0.548, 0.692], ai: 2, ic: '<svg viewBox="0 0 24 24"><path d="M12 3c.5 3.500 4.500 5 4.500 9.500a4.500 4.500 0 0 1-9 0c0-2 1-3.200 2-4.200.3 1.500 1 2.200 1.800 2.500C11.200 8.500 11 5.500 12 3Z"/><path d="M5 21h14"/></svg>' },
+      { t: "Pool", lab: [0.706, 0.861], dot: [0.706, 0.700], ai: 1, ic: IC.waves },
+      { t: "Solarium", lab: [0.499, 0.300], dot: [0.499, 0.541], ai: 0, ic: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></svg>' }
+    ]
+  };
+  var xscr = gid("xscr"), xsvg = gid("xsvg"), xlabs = gid("xlabs"), xEls = [];
+  ["main", "top"].forEach(function (k) {
+    XLAB[k].forEach(function (r) {
+      var el = document.createElement("button"); el.type = "button"; el.className = "rl"; el.setAttribute("data-p", k); el.addEventListener("click", function () { var src = r.ai !== undefined ? TAREAS[r.ai] : k === "main" ? { "Pool": "area_pool.webp", "Terrace": "area_terrace.webp" }[r.t] : ""; if (mode === "top" && src) pubPop(src, r.t); });   // only buttons with a picture (r.ai) do anything yet
+      el.innerHTML = r.ic + "<span>" + r.t + "</span>"; xlabs.appendChild(el); xEls.push({ el: el, r: r, k: k });   // nothing happens on click yet
+    });
+  });
+  function placeX() {
+    if (!xEls.length) return;
+    var ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, bw = IMG_W * S, bh = IMG_H * S, g = { main: "", top: "" };
+    xEls.forEach(function (o) {
+      var r = o.r, lx = OX + r.lab[0] * bw, ly = OY + r.lab[1] * bh, dx = OX + r.dot[0] * bw, dy = OY + r.dot[1] * bh;
+      o.el.style.transform = "translate(" + lx + "px," + ly + "px) translate(-50%,-50%) scale(" + ps + ")";
+      g[o.k] += '<line x1="' + lx + '" y1="' + ly + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
+    });
+    xsvg.innerHTML = '<g data-p="main">' + g.main + '</g><g data-p="top">' + g.top + '</g>';
+    if ((mode === "toparea" || mode === "topaz") && topCur) { planTop.style.transition = "none"; planTop.style.transform = topTf(topCur); }   // a resized window keeps the zoom on its spot
+  }
+
+  // Top floor: Solarium / Pool / Firepit zoom the plan in toward their spot (TOP_K x, the spot moves to the middle), then the area's picture dissolves in
+  var TAREAS = ["top_solarium.webp", "top_pool.webp", "top_firepit.webp"], topCache = {}, topCur = null, TOP_K = 1.6;   // r.ai picks the picture
+  function topPre() { TAREAS.forEach(function (f, i) { if (!topCache[i]) { var im = new Image(); im.src = f; topCache[i] = im; } }); }
+  function topTf(r) {                                  // move the button's dot to the middle of the window while the plan grows, never showing beyond the plan's edges
+    var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, k = TOP_K, d = r.dot;
+    var tx = w / 2 - OX - k * d[0] * bw, ty = h / 2 - OY - k * d[1] * bh;
+    tx = Math.min(-OX, Math.max(w - OX - k * bw, tx)); ty = Math.min(-OY, Math.max(h - OY - k * bh, ty));
+    return "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + k + ")";
+  }
+  function goTopArea(r) {
+    if (mode !== "top" || plan !== "top" || r.ai === undefined) return;
+    mode = "topaz"; topCur = r; var my = ++token; setHot(null);
+    xscr.classList.remove("on"); floorsw.classList.remove("on"); cta.classList.remove("on");
+    topimg.src = TAREAS[r.ai];
+    planTop.style.transformOrigin = "0 0"; planTop.style.transition = "transform 1.2s cubic-bezier(.5, 0, .2, 1)"; planTop.style.transform = topTf(r);
+    topimg.style.transition = "none"; topimg.style.transformOrigin = "50% 50%"; topimg.style.transform = "scale(1.07)"; topimg.style.opacity = 0;
+    setTimeout(function () {                           // the dissolve starts once the zoom is well under way
+      if (my !== token) return;
+      topimg.style.transition = "opacity .85s ease, transform 1.1s cubic-bezier(.2, .7, .2, 1)"; topimg.style.opacity = 1; topimg.style.transform = "scale(1)";
+    }, 620);
+    setTimeout(function () {
+      if (my !== token) return;
+      mode = "toparea"; backBtn.textContent = "← Back to Top Floor"; backBtn.classList.add("on");
+    }, 1750);
+  }
+  function backTopArea() {
+    if (mode !== "toparea") return;
+    mode = "topaz"; var my = ++token; backBtn.classList.remove("on");
+    topimg.style.transition = "opacity .8s ease, transform 1s cubic-bezier(.4, 0, .2, 1)"; topimg.style.opacity = 0; topimg.style.transform = "scale(1.07)";
+    planTop.style.transition = "transform 1.2s cubic-bezier(.4, 0, .2, 1)"; planTop.style.transform = "translate(0px, 0px) scale(1)";
+    setTimeout(function () { if (my !== token) return; floorsw.classList.add("on"); cta.classList.add("on"); xscr.classList.add("on"); }, 950);   // the controls return as the plan settles
+    setTimeout(function () {
+      if (my !== token) return;
+      planTop.style.transition = "none"; planTop.style.transform = ""; planTop.style.transformOrigin = ""; topimg.style.transition = "none"; topCur = null;
+      mode = "top"; floorsw.classList.add("on"); cta.classList.add("on"); xscr.classList.add("on"); placeX();
+      requestAnimationFrame(function () { planTop.style.transition = ""; });
+    }, 1250);
+  }
+
+  // Social Area labels: positions are fractions of the terrace picture; lab = pill centre, dot = what it points at, ls = where the leader leaves the pill
+  var SLAB = [
+    { t: "Relaxation Area", lab: [0.4128, 0.2822], dot: [0.4132, 0.4148], ic: '<svg viewBox="0 0 24 24"><path d="M3.5 6.5l5.5 7.5h12"/><path d="M9 14v4M21 14v4M3 18h18"/><circle cx="3.5" cy="5.2" r="1.2"/></svg>' },
+    { t: "Pickleball Court", lab: [0.5856, 0.2363], dot: [0.5857, 0.3468], ic: '<svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="10.5" height="12" rx="5" transform="rotate(-38 9.75 8.5)"/><path d="M12.2 14.6l4.6 5.2M15 13.2l5 5.6"/><circle cx="5.6" cy="19" r="1.7"/></svg>' },
+    { t: "BBQ Area", lab: [0.7625, 0.2452], dot: [0.7403, 0.3613], ls: [0.7403, 0.2452], ic: '<svg viewBox="0 0 24 24"><path d="M4.5 10h15a7.5 7.5 0 0 1-15 0Z"/><path d="M8.5 20.5l1.8-3.5M15.5 20.5l-1.8-3.5M9 3.5l.7 2.5M12 2.5V6M15 3.5l-.7 2.5"/></svg>' },
+    { t: "Children’s<br>Playground", two: true, lab: [0.4575, 0.7139], dot: [0.5559, 0.7136], ic: '<svg viewBox="0 0 24 24"><path d="M4.5 21V4M9 21V4M4.5 8.5H9M4.5 13H9M4.5 17.5H9"/><path d="M9 4.5h3a6.5 6.5 0 0 1 6.5 6.5v10M16.5 21h4.5"/></svg>' },
+    { t: "Children’s Pool", lab: [0.8941, 0.6445], dot: [0.8600, 0.7590], ls: [0.8600, 0.6445], ic: IC.waves }
+  ];
+  var slabs = gid("slabs"), ssvg = gid("ssvg"), sscr = gid("sscr"), sEls = [];
+  SLAB.forEach(function (r, li) {
+    var el = document.createElement("button"); el.type = "button"; el.className = "rl" + (r.two ? " two" : ""); el.addEventListener("click", function () { if (mode === "social") pubPop(SAREAS[SLAB_AREA[li]], r.t.replace(/<br>/g, " ")); });
+    el.innerHTML = r.ic + "<span>" + r.t + "</span>"; slabs.appendChild(el); sEls.push(el);
+  });
+  function placeSoc() {
+    if (!sEls || !sEls.length) return;
+    var ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, bw = IMG_W * S, bh = IMG_H * S, lines = "";
+    SLAB.forEach(function (r, i) {
+      var lx = OX + r.lab[0] * bw, ly = OY + r.lab[1] * bh, dx = OX + r.dot[0] * bw, dy = OY + r.dot[1] * bh, ls = r.ls || r.lab, sx = OX + ls[0] * bw, sy = OY + ls[1] * bh;
+      sEls[i].style.transform = "translate(" + lx + "px," + ly + "px) translate(-50%,-50%) scale(" + ps + ")";
+      lines += '<line x1="' + sx + '" y1="' + sy + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
+    });
+    ssvg.innerHTML = lines;
+    if ((mode === "socarea" || mode === "socaz") && socCur >= 0) { vsoc.style.transition = "none"; vsoc.style.transform = socTf(socCur); }   // a resized window keeps the zoom on its spot
+  }
+
+  // Social Area: a label digitally zooms the terrace in toward its spot (SOC_K x, the spot moves to the middle), then the area's picture dissolves in
+  var SAREAS = ["soc_pool.webp", "soc_play.webp", "soc_bbq.webp", "soc_pickle.webp", "soc_relax.webp"], socCache = {}, socCur = -1, SOC_K = 1.8;   // same order as SLAB: pool, playground, BBQ, pickleball, relaxation
+  var SLAB_AREA = [4, 3, 2, 1, 0];                    // SLAB order is Relaxation, Pickleball, BBQ, Playground, Pool; SAREAS is the other way round
+  function socPre(i) {
+    if (i === undefined) { SAREAS.forEach(function (_, k) { socPre(k); }); return; }
+    if (!socCache[i]) { var im = new Image(); im.src = SAREAS[i]; socCache[i] = im; }
+    return socCache[i];
+  }
+  function socTf(l) {                                  // move the label's dot to the middle of the window while the picture grows, never showing beyond the picture's edges
+    var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, k = SOC_K, d = SLAB[l].dot;
+    var tx = w / 2 - OX - k * d[0] * bw, ty = h / 2 - OY - k * d[1] * bh;
+    tx = Math.min(-OX, Math.max(w - OX - k * bw, tx)); ty = Math.min(-OY, Math.max(h - OY - k * bh, ty));
+    return "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) scale(" + k + ")";
+  }
+  function goSocArea(l) {
+    if (mode !== "social") return;
+    mode = "socaz"; socCur = l; var my = ++token, a = SLAB_AREA[l]; backBtn.classList.remove("on");
+    socPre(a); socimg.src = SAREAS[a];
+    vsoc.style.transition = "transform 1.2s cubic-bezier(.5, 0, .2, 1)"; vsoc.style.transform = socTf(l);
+    socimg.style.transition = "none"; socimg.style.transformOrigin = "50% 50%"; socimg.style.transform = "scale(1.07)"; socimg.style.opacity = 0;
+    setTimeout(function () {                           // the dissolve starts once the zoom is well under way
+      if (my !== token) return;
+      socimg.style.transition = "opacity .85s ease, transform 1.1s cubic-bezier(.2, .7, .2, 1)"; socimg.style.opacity = 1; socimg.style.transform = "scale(1)";
+    }, 620);
+    setTimeout(function () {
+      if (my !== token) return;
+      mode = "socarea"; backBtn.textContent = "← Back to Social Area"; backBtn.classList.add("on");
+    }, 1750);
+  }
+  function backSocArea() {
+    if (mode !== "socarea") return;
+    mode = "socaz"; var my = ++token; backBtn.classList.remove("on");
+    socimg.style.transition = "opacity .8s ease, transform 1s cubic-bezier(.4, 0, .2, 1)"; socimg.style.opacity = 0; socimg.style.transform = "scale(1.07)";
+    vsoc.style.transition = "transform 1.2s cubic-bezier(.4, 0, .2, 1)"; vsoc.style.transform = "translate(0px, 0px) scale(1)";
+    setTimeout(function () {
+      if (my !== token) return;
+      vsoc.style.transition = "none"; vsoc.style.transform = ""; socimg.style.transition = "none"; socCur = -1;
+      mode = "social"; backBtn.textContent = "← Back to Building"; backBtn.classList.add("on");
+      requestAnimationFrame(function () { vsoc.style.transition = ""; });
+    }, 1250);
   }
   gid("rbMain").addEventListener("click", function () { if (mode === "roof") goTop("main"); });
   gid("rbTop").addEventListener("click", function () { if (mode === "roof") goTop("top"); });
@@ -2376,7 +2683,7 @@ button.rl:hover { filter: brightness(1.22); }
         var d = vsoc.duration || 7.2, t = vsoc.currentTime;
         setScale(Math.min(1, t / d)); dirty = true;
         if (t < d - 0.05 && !vsoc.ended) { requestAnimationFrame(loop); return; }
-        vsoc.pause(); mode = "social"; backBtn.classList.add("on"); vload(vsocr);
+        vsoc.pause(); mode = "social"; placeSoc(); backBtn.classList.add("on"); vload(vsocr); socPre();
       })();
     });
   }
@@ -2479,6 +2786,47 @@ button.rl:hover { filter: brightness(1.22); }
   }
   gid("pcOffer").addEventListener("click", offerOpen);
   gid("oForm").addEventListener("submit", function (e) { e.preventDefault(); });   // sending the offer is still to come
+
+  // Personalized proposal: the sheet from the command centre's "Get Personalized Proposal", then the small details form from its Download button
+  var prmodal = gid("prmodal"), pdmodal = gid("pdmodal");
+  var PR_TERR = '<svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10M19 20V10M3 10h18M9 10v10M15 10v10M12 10v10"/></svg>';
+  function propOpen() {
+    var u = PC_U; if (!u) return;
+    var sea = u.view === "sea", baths = u.baths || u.beds, pp = u.pp || {};
+    gid("prName").textContent = "Residence " + u.num; gid("prId").textContent = "Proposal ID:  SEL-" + u.num;
+    gid("prPrice").textContent = usd(u.price); gid("prPpm").textContent = usd(u.ppm) + " / m²"; gid("prPlan").src = gid("pcPlan").src;
+    var F = [[PCI.bed, u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms")], [PCI.bath, baths + (baths === 1 ? " Bathroom" : " Bathrooms")], [PCI.area, u.interior + " m² Interior Area"], [PR_TERR, u.exterior + " m² Terrace"], [PCI.layers, "Level " + u.n], [sea ? PCI.waves : PCI.city, sea ? "Sea View" : "City View"]];
+    gid("prFeat").innerHTML = F.map(function (f) { return "<li>" + f[0] + "<span>" + f[1] + "</span></li>"; }).join("");
+    var S = [["Reservation", "", pp.res], ["Down Payment", "10% (less reservation)", pp.dp], ["During Construction", "20%", pp.cn], ["At Handover", "70%", pp.ho]], arrow = '<div class="pr-gt"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>';
+    gid("prPP").innerHTML = S.map(function (s, i) { return (i ? arrow : "") + '<div class="pr-st' + (s[1] ? "" : " nosub") + '"><em>0' + (i + 1) + "</em><b>" + s[0] + "</b>" + (s[1] ? "<small>" + s[1] + "</small>" : "") + "<span>" + usd(s[2]) + "</span></div>"; }).join("");
+    fitModal(prmodal); prmodal.classList.add("on"); prmodal.setAttribute("aria-hidden", "false");
+  }
+  function pdOpen() {
+    var u = PC_U; if (!u) return;
+    gid("pdSub").innerHTML = "Selv&aacute;tica Residences &middot; Residence " + u.num;
+    ["pdName", "pdMail", "pdTel", "pdAdv"].forEach(function (id) { gid(id).value = ""; gid(id).closest(".pd-f").classList.remove("bad"); });
+    gid("pdOk").className = "pd-ok"; gid("pdOk").textContent = "";
+    fitModal(pdmodal); pdmodal.classList.add("on"); pdmodal.setAttribute("aria-hidden", "false");
+  }
+  gid("pcProp").addEventListener("click", propOpen);
+  gid("prDl").addEventListener("click", pdOpen);
+  gid("pdForm").addEventListener("submit", function (e) {   // only checks the three required fields for now; building the proposal file is still to come
+    e.preventDefault();
+    var n = gid("pdName").value.trim(), m = gid("pdMail").value.trim(), t = gid("pdTel").value.trim();
+    var ok = { pdName: n.length > 1, pdMail: /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(m), pdTel: /^[+()\d\s-]+$/.test(t) && t.replace(/\D/g, "").length >= 7 }, all = true;
+    Object.keys(ok).forEach(function (id) { gid(id).closest(".pd-f").classList.toggle("bad", !ok[id]); if (!ok[id]) all = false; });
+    var s = gid("pdOk"); s.className = "pd-ok" + (all ? " on" : ""); s.textContent = all ? "Thank you. Your proposal download will be connected here." : "";
+  });
+  [prmodal, pdmodal].forEach(function (o) {
+    o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) closeOv(o); });
+    o.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+  });
+  window.addEventListener("resize", function () { fitModal(prmodal); fitModal(pdmodal); });
+  window.addEventListener("keydown", function (e) {   // Escape closes the small form first, then the sheet (before the command centre's own Escape)
+    if (e.key !== "Escape") return;
+    if (pdmodal.classList.contains("on")) { closeOv(pdmodal); e.stopImmediatePropagation(); e.preventDefault(); }
+    else if (prmodal.classList.contains("on")) { closeOv(prmodal); e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
   gid("pcBack").addEventListener("click", pccClose);
   ["wheel", "touchstart", "touchmove", "pointerdown", "pointermove", "click"].forEach(function (ev) { pcc.addEventListener(ev, function (e) { e.stopPropagation(); }); });
   window.addEventListener("keydown", function (e) { if (e.key === "Escape" && pcc.classList.contains("on")) { pccClose(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -2724,9 +3072,8 @@ button.rl:hover { filter: brightness(1.22); }
   }
   stage.addEventListener("click", function (e) {  // the rooftop is the way in
     if (mode === "hub") return;
-    if (mode === "roof" || mode === "social" || mode === "socpl") return;                    // the Terrace and Pool pills are the way in
+    if (mode === "roof" || mode === "social" || mode === "socpl" || mode === "socaz" || mode === "socarea") return;                    // the Terrace and Pool pills are the way in
     if (mode === "top") {                           // a floor option opens its picture slider
-      if (hotArea && !(e.target && e.target.closest && e.target.closest("button"))) openArea(hotArea.name);
       return;
     }
     if (mode !== "hub" || availOn) return;
@@ -2735,13 +3082,26 @@ button.rl:hover { filter: brightness(1.22); }
     else if (b) { setBand(b); lockUntil = performance.now() + 1000; }   // click on a floor: it stays for one second
   });
   backBtn.addEventListener("click", backClick);
-  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else if (mode === "social") backSocial(); else back(); } });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (mode === "top") backCorner(); else if (mode === "toparea") backTopArea(); else if (mode === "topaz") return; else if (mode === "floor") { if (backBtn.classList.contains("on")) backClick(); } else if (mode === "spot") backSpot(); else if (mode === "social") backSocial(); else if (mode === "socarea") backSocArea(); else back(); } });
   window.addEventListener("touchstart", function prime() { // iOS only lets a video decode after a touch
     touchPrimed = true;                          // clips not fetched yet are primed as soon as they arrive (priming one now would start downloading all of them at once)
     [v1, v2, v3, v5, v6, v7, v8, vp].filter(function (v) { return v.__ld || v.preload !== "none"; }).concat(WA).forEach(function (v) { primeVid(v); });
     window.removeEventListener("touchstart", prime);
   }, { passive: true, once: true });
   tower.addEventListener("load", function () { dirty = true; });
+  // the pop-up picture of an area (rooftop, top view, social area)
+  function pubPop(src, title) {
+    var o = gid("pubPic"), im = gid("pubPicI"); im.src = src; im.alt = title || ""; gid("pubPicT").textContent = title || "";
+    o.classList.add("on"); o.setAttribute("aria-hidden", "false");
+  }
+  (function () {
+    var o = gid("pubPic"), close = function () { o.classList.remove("on"); o.setAttribute("aria-hidden", "true"); };
+    o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) close(); });
+    ["wheel", "touchstart", "touchmove", "pointerdown"].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    addEventListener("keydown", function (e) { if (e.key === "Escape" && o.classList.contains("on")) { close(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    if (typeof XLAB !== "undefined" && typeof xEls !== "undefined") xEls.forEach(function (x) { if (x.r.ai === undefined && !(x.k === "main" && /^(Pool|Terrace)$/.test(x.r.t))) x.el.classList.add("nopic"); });   // top view buttons without a picture yet
+  })();
+
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
@@ -2868,7 +3228,7 @@ button.rl:hover { filter: brightness(1.22); }
   requestAnimationFrame(tick);
   if (/[?&]view=top/.test(location.search)) {     // ?view=top opens straight on the top view (for testing)
     mode = "top"; atTop = false; show(1); backBtn.classList.remove("on"); ui.classList.add("hide"); shade.classList.add("dim", "dimmer");
-    planMain.style.transition = "none"; planMain.classList.add("on"); planTop.classList.add("on"); plan = "top"; syncSwitch(); areasSvg.classList.add("on"); floorsw.classList.add("on"); showCta("Back to corner view");
+    planMain.style.transition = "none"; planMain.classList.add("on"); planTop.classList.add("on"); plan = "top"; syncSwitch(); areasSvg.classList.add("on"); xscr.classList.add("on"); placeX(); topPre(); floorsw.classList.add("on"); showCta("← Back to Corner View");
   }
   if (fixedAt !== undefined) {                    // ?at=0.5 freezes the timeline at that point (for testing)
     var fp = Math.max(0, Math.min(1, parseFloat(fixedAt)));

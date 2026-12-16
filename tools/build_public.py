@@ -53,10 +53,18 @@ def main():
                "  function planCalcDev() {")
     html = sub(html, '"← Back to Residence " + planNum + " Overview"', '"← Back to Floor Plan"')
 
+    # the area buttons (rooftop corner view, top view, social area) open the area's picture in a pop-up instead of the zoom
+    html = sub(html, 'el.addEventListener("click", function () { goSpot(r.go === "pool"); });',
+               'el.addEventListener("click", function () { if (mode === "roof") pubPop(r.go === "pool" ? "area_pool.webp" : "area_terrace.webp", r.t); });')
+    html = sub(html, 'el.addEventListener("click", function () { goTopArea(r); });',
+               'el.addEventListener("click", function () { var src = r.ai !== undefined ? TAREAS[r.ai] : k === "main" ? { "Pool": "area_pool.webp", "Terrace": "area_terrace.webp" }[r.t] : ""; if (mode === "top" && src) pubPop(src, r.t); });')
+    html = sub(html, 'el.addEventListener("click", function () { goSocArea(li); });',
+               'el.addEventListener("click", function () { if (mode === "social") pubPop(SAREAS[SLAB_AREA[li]], r.t.replace(/<br>/g, " ")); });')
+
     # clips the public page never plays are not fetched
-    html = sub(html, "var LOW = [v2, v3, v8, v6, vp]", "var LOW = [v2, vsoc, vsocr]")
-    html = sub(html, "vload(v6); vload(v8); vload(vp);", "")
-    for vid, f in (("v3", "stage3.mp4"), ("v6", "stage7.mp4"), ("v8", "stage14.mp4"), ("vp", "pool_flight.mp4")):
+    html = sub(html, "var LOW = [v2, v3, v8, v6, vp]", "var LOW = [v2, v3, vsoc, vsocr]")
+    html = sub(html, "vload(v6); vload(v8); vload(vp);", "vload(v3);")
+    for vid, f in (("v6", "stage7.mp4"), ("v8", "stage14.mp4"), ("vp", "pool_flight.mp4")):
         html = sub(html, '<video id="%s" class="vid" src="%s"' % (vid, f), '<video id="%s" class="vid"' % vid)
 
     # the public boxes, styles and wiring

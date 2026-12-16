@@ -1,3 +1,16 @@
+  // the pop-up picture of an area (rooftop, top view, social area)
+  function pubPop(src, title) {
+    var o = gid("pubPic"), im = gid("pubPicI"); im.src = src; im.alt = title || ""; gid("pubPicT").textContent = title || "";
+    o.classList.add("on"); o.setAttribute("aria-hidden", "false");
+  }
+  (function () {
+    var o = gid("pubPic"), close = function () { o.classList.remove("on"); o.setAttribute("aria-hidden", "true"); };
+    o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) close(); });
+    ["wheel", "touchstart", "touchmove", "pointerdown"].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    addEventListener("keydown", function (e) { if (e.key === "Escape" && o.classList.contains("on")) { close(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    if (typeof XLAB !== "undefined" && typeof xEls !== "undefined") xEls.forEach(function (x) { if (x.r.ai === undefined && !(x.k === "main" && /^(Pool|Terrace)$/.test(x.r.t))) x.el.classList.add("nopic"); });   // top view buttons without a picture yet
+  })();
+
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
