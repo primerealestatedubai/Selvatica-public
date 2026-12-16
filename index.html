@@ -799,7 +799,7 @@ button.rl:hover { filter: brightness(1.22); }
 <style id="pubCss">
 /* ---- Public page: the two glass boxes, the film pop-up, the plan cue ---- */
 /* the developer controls are not part of the public page */
-#ui, #req, #pscr, #tbar, #tbHint, #rbtns, #spHint, #glass, #scrollCue, #availSvg { display: none !important; }
+#ui, #req, #rbtns, #glass, #availSvg, #pccBtn, #pcc { display: none !important; }
 /* rooftop: Pool and Terrace on the corner view (no Gym), and one "Show top view" button; the top view keeps its level switch and "Back to Corner View" */
 #stage[data-scr="roof"] #cta { display: block !important; }
 /* on the corner view "Show top view" is the main action: a bigger button centred at the bottom ("Back to Corner View" on the top view stays bottom-left) */
@@ -1150,7 +1150,6 @@ button.rl:hover { filter: brightness(1.22); }
     </div>
   </aside>
 </div>
-<button type="button" id="pubCue"><span>Scroll to start the virtual tour</span><i></i></button>
 <div id="pubVid" role="dialog" aria-label="Project video" aria-hidden="true"><div class="box"><div id="pubVidBox"></div><div id="pubVidHit"></div><div class="vctl"><button type="button" id="pubPP" aria-label="Pause"><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></button><button type="button" id="pubSnd" aria-label="Sound off"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div id="pubPic" role="dialog" aria-label="Area picture" aria-hidden="true"><div class="card"><img id="pubPicI" alt="" draggable="false"><div class="cap" id="pubPicT"></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
 <div id="pubToast" role="status" aria-live="polite"></div>
@@ -2284,14 +2283,7 @@ button.rl:hover { filter: brightness(1.22); }
     gid("pbRows").innerHTML = rows.map(function (r) { return "<li>" + IC[r[0]] + "<span>" + r[1] + "</span><b>" + r[2] + "</b></li>"; }).join("");
     gid("pbImg").src = lv === 30 ? "res30.webp" : "res20.webp";
   }
-  var PLAN_AIR = { 30: 0.07 };                       // white around the plan, as a share of the window on each side (public page)
-  function planCalc() {
-    var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, B = PLANBOX[planLv] || PLANBOX[30], a = PLAN_AIR[planLv];
-    if (!a) { stage.style.setProperty("--psc", 1); stage.style.setProperty("--pdx", "0px"); stage.style.setProperty("--pdy", "0px"); return; }
-    var sc = Math.min(1, w * (1 - 2 * a) / (bw * (B[2] - B[0])), h * (1 - 2 * a) / (bh * (B[3] - B[1]))), fx = (B[0] + B[2]) / 2 * bw, fy = (B[1] + B[3]) / 2 * bh;
-    stage.style.setProperty("--psc", sc.toFixed(4)); stage.style.setProperty("--pdx", (w / 2 - OX - sc * fx).toFixed(1) + "px"); stage.style.setProperty("--pdy", (h / 2 - OY - sc * fy).toFixed(1) + "px");
-  }
-  function planCalcDev() {                              // the plan video is moved left and made a little smaller, so the white page has room for the details box on the right
+  function planCalc() {                              // the plan video is moved left and made a little smaller, so the white page has room for the details box on the right
     var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, B = PLANBOX[planLv] || PLANBOX[30], ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, port = w / h < 1;
     var br = pbox.getBoundingClientRect(), tx0, tx1, ty0, ty1;
     if (port) { tx0 = 0.02 * w; tx1 = 0.98 * w; ty0 = 235; ty1 = br.top - 10; }
@@ -2301,7 +2293,7 @@ button.rl:hover { filter: brightness(1.22); }
     stage.style.setProperty("--psc", sc.toFixed(4)); stage.style.setProperty("--pdx", (cx - OX - sc * fx).toFixed(1) + "px"); stage.style.setProperty("--pdy", (cy - OY - sc * fy).toFixed(1) + "px");
   }
   var planLv = 30;
-  function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); }
+  function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); pscr.classList.add("on"); }
   function enterPlan(lv) {
     planLv = lv; tour = false; planLeaving = false; curRoom = ""; fillPlan(lv); tourBuild(lv); tbar.classList.remove("on"); tbHint.classList.remove("on");
     showPlanScreen();
@@ -2514,7 +2506,7 @@ button.rl:hover { filter: brightness(1.22); }
     var s = mode === "roof" || mode === "social" || mode === "socaz" || mode === "socarea" || mode === "topaz" || mode === "toparea" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
     if (s !== curScr) {
       curScr = s; stage.setAttribute("data-scr", s);
-      backBtn.textContent = (mode === "topaz" || mode === "toparea") ? "\u2190 Back to Top Floor" : s === "tour" ? "← Back to Floor Plan" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
+      backBtn.textContent = (mode === "topaz" || mode === "toparea") ? "\u2190 Back to Top Floor" : s === "tour" ? "← Back to Residence " + planNum + " Overview" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
       if (s === "plan") planCalc();
     }
     rscr.classList.toggle("on", s === "roof" && cta.classList.contains("on"));
@@ -3279,7 +3271,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
-    var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
+    var pub = gid("pub"), toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
     var YT = "WNP9bvKgiaM";                              // the project video on YouTube (the same one as the login screen of the developer page)
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
@@ -3377,20 +3369,10 @@ button.rl:hover { filter: brightness(1.22); }
     form.addEventListener("change", function (e) { var l = e.target.closest && e.target.closest(".fl"); if (l) l.classList.remove("bad"); });
     ["wheel", "touchmove"].forEach(function (ev) { pub.addEventListener(ev, function (e) { if (mode === "hub") e.stopPropagation(); }, { passive: true }); });
 
-    // the floor plan fills the screen; the first scroll (or swipe, arrow key, or a tap on the cue) starts the virtual tour
-    function startTour() { if (mode === "floor" && planGate && !planLeaving) { moved = false; enterTour(); } }
-    cue.addEventListener("click", function () { if (planGate) startTour(); });
-    addEventListener("wheel", function (e) { if (mode === "floor" && planGate) { e.preventDefault(); if (e.deltaY > 4) startTour(); } else if (tour) moved = true; }, { passive: false, capture: true });
-    var ty = null;
-    addEventListener("touchstart", function (e) { ty = e.touches.length ? e.touches[0].clientY : null; }, { passive: true });
-    addEventListener("touchmove", function (e) { if (ty === null || !e.touches.length) return; if (mode === "floor" && planGate && ty - e.touches[0].clientY > 30) { ty = null; startTour(); } else if (tour) moved = true; }, { passive: true });
-    addEventListener("keydown", function (e) { if (mode === "floor" && planGate && /^(ArrowDown|ArrowRight|PageDown| )$/.test(e.key)) { e.preventDefault(); startTour(); } else if (tour) moved = true; }, true);
+    // the floor plan view is the developer one (its own details box, scroll hint and tour start)
 
     (function loop() {
       pub.classList.toggle("off", mode !== "hub" || !!pubFlying);
-      var onPlan = mode === "floor" && planGate && !planLeaving, onTour = mode === "floor" && tour && !moved && !wTele;
-      cue.classList.toggle("on", onPlan || onTour); cue.classList.toggle("lt", onTour);
-      var t = onTour ? "Scroll to walk through" : "Scroll to start the virtual tour"; if ((onPlan || onTour) && cueT.textContent !== t) cueT.textContent = t;
       requestAnimationFrame(loop);
     })();
   })();

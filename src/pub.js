@@ -62,7 +62,7 @@
 
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
-    var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
+    var pub = gid("pub"), toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
     var YT = "WNP9bvKgiaM";                              // the project video on YouTube (the same one as the login screen of the developer page)
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
@@ -160,20 +160,10 @@
     form.addEventListener("change", function (e) { var l = e.target.closest && e.target.closest(".fl"); if (l) l.classList.remove("bad"); });
     ["wheel", "touchmove"].forEach(function (ev) { pub.addEventListener(ev, function (e) { if (mode === "hub") e.stopPropagation(); }, { passive: true }); });
 
-    // the floor plan fills the screen; the first scroll (or swipe, arrow key, or a tap on the cue) starts the virtual tour
-    function startTour() { if (mode === "floor" && planGate && !planLeaving) { moved = false; enterTour(); } }
-    cue.addEventListener("click", function () { if (planGate) startTour(); });
-    addEventListener("wheel", function (e) { if (mode === "floor" && planGate) { e.preventDefault(); if (e.deltaY > 4) startTour(); } else if (tour) moved = true; }, { passive: false, capture: true });
-    var ty = null;
-    addEventListener("touchstart", function (e) { ty = e.touches.length ? e.touches[0].clientY : null; }, { passive: true });
-    addEventListener("touchmove", function (e) { if (ty === null || !e.touches.length) return; if (mode === "floor" && planGate && ty - e.touches[0].clientY > 30) { ty = null; startTour(); } else if (tour) moved = true; }, { passive: true });
-    addEventListener("keydown", function (e) { if (mode === "floor" && planGate && /^(ArrowDown|ArrowRight|PageDown| )$/.test(e.key)) { e.preventDefault(); startTour(); } else if (tour) moved = true; }, true);
+    // the floor plan view is the developer one (its own details box, scroll hint and tour start)
 
     (function loop() {
       pub.classList.toggle("off", mode !== "hub" || !!pubFlying);
-      var onPlan = mode === "floor" && planGate && !planLeaving, onTour = mode === "floor" && tour && !moved && !wTele;
-      cue.classList.toggle("on", onPlan || onTour); cue.classList.toggle("lt", onTour);
-      var t = onTour ? "Scroll to walk through" : "Scroll to start the virtual tour"; if ((onPlan || onTour) && cueT.textContent !== t) cueT.textContent = t;
       requestAnimationFrame(loop);
     })();
   })();

@@ -42,21 +42,7 @@ def main():
     html = sub(html, 'stage.addEventListener("click", function (e) {  // the rooftop is the way in',
                'stage.addEventListener("click", function (e) {  // the rooftop is the way in\n    if (mode === "hub") return;')
 
-    # the floor plan fills the screen (no details box); the tour starts on the first scroll
-    html = sub(html, 'function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); pscr.classList.add("on"); }',
-               'function showPlanScreen() { planGate = true; planCalc(); stage.classList.add("ps"); }')
-    # the plan screen has no details box: the level 30 plan (it fills its whole frame) is made a little smaller and centred, with some white around it
-    html = sub(html, "  function planCalc() {",
-               "  var PLAN_AIR = { 30: 0.07 };                       // white around the plan, as a share of the window on each side (public page)\n"
-               "  function planCalc() {\n"
-               "    var w = stage.clientWidth, h = stage.clientHeight, bw = IMG_W * S, bh = IMG_H * S, B = PLANBOX[planLv] || PLANBOX[30], a = PLAN_AIR[planLv];\n"
-               "    if (!a) { stage.style.setProperty(\"--psc\", 1); stage.style.setProperty(\"--pdx\", \"0px\"); stage.style.setProperty(\"--pdy\", \"0px\"); return; }\n"
-               "    var sc = Math.min(1, w * (1 - 2 * a) / (bw * (B[2] - B[0])), h * (1 - 2 * a) / (bh * (B[3] - B[1]))), fx = (B[0] + B[2]) / 2 * bw, fy = (B[1] + B[3]) / 2 * bh;\n"
-               "    stage.style.setProperty(\"--psc\", sc.toFixed(4)); stage.style.setProperty(\"--pdx\", (w / 2 - OX - sc * fx).toFixed(1) + \"px\"); stage.style.setProperty(\"--pdy\", (h / 2 - OY - sc * fy).toFixed(1) + \"px\");\n"
-               "  }\n"
-               "  function planCalcDev() {")
-    html = sub(html, '"← Back to Residence " + planNum + " Overview"', '"← Back to Floor Plan"')
-
+    # the floor plan view is the developer one (plan, details box, virtual tour bar), without the Purchase Command Center (src/pub.css hides it)
     # the area buttons (rooftop corner view, top view, social area) open the area's picture in a pop-up instead of the zoom
     html = sub(html, 'el.addEventListener("click", function () { goSpot(r.go === "pool"); });',
                'el.addEventListener("click", function () { if (mode === "roof") pubPop(r.go === "pool" ? "area_pool.webp" : "area_terrace.webp", r.t); });')
