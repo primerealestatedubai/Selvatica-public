@@ -31,9 +31,9 @@
       v.style.webkitMaskImage = v.style.maskImage = m; });
     flySides.forEach(function (c) { c.style.opacity = String(1 - g); });
   }
-  function flyGrowAt(v) {                               // forward: grows over 0.2-2.2 s; back: shrinks over the last 2.2-0.2 s
-    var d = v.duration || 7, t = v.currentTime || 0;
-    return v === flyR ? 1 - flyEase((t - (d - 2.2)) / 2) : flyEase((t - 0.2) / 2);
+  function flyGrowAt(v) {                               // forward: grows over the first third of the clip; back: shrinks over its last third
+    var d = v.duration || 3.3, t = v.currentTime || 0, a = d * 0.03, b = d * 0.33;
+    return v === flyR ? 1 - flyEase((t - (d - b)) / (b - a)) : flyEase((t - a) / (b - a));
   }
   function flySidesDraw(v) {                             // a window wider than the picture: the clip's own edges, mirrored and blurred, as the page does
     var r = tower.getBoundingClientRect(), ox = r.left, oy = r.top, W = r.width, Hh = r.height, h = innerHeight;
