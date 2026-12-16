@@ -154,7 +154,27 @@
     pub.classList.add("pre");
     function place() {                                   // the clip sits exactly where the building picture is, so its last frame is the first screen
       var r = tw.getBoundingClientRect(); v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.width = r.width + "px"; v.style.height = r.height + "px";
+      v.style.webkitMaskImage = v.style.maskImage = tw.style.maskImage || "none";   // the same soft edges as the picture
     }
+    // on a window wider than the picture, the page fills each side with the picture's own edge, mirrored and blurred: the intro does the same
+    // with the clip, frame by frame, so the dusk sides follow the clip and match the page when it ends
+    var sides = [document.createElement("canvas"), document.createElement("canvas")];
+    sides.forEach(function (c) { c.className = "side pubSide"; c.setAttribute("aria-hidden", "true"); box.insertBefore(c, v); });
+    function drawSidesIntro() {
+      var r = tw.getBoundingClientRect(), ox = r.left, oy = r.top, W = r.width, Hh = r.height, h = innerHeight;
+      if (ox <= 0.5 || v.readyState < 2) { sides.forEach(function (c) { c.style.display = "none"; }); return; }
+      var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(ox) + pad + FP + 3;
+      [[sides[0], -pad, ox + pad, ox + pad], [sides[1], ox + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
+        var c = a[0], ctx = c.getContext("2d");
+        c.style.display = "block"; c.style.left = a[1] + "px"; c.style.top = -pad + "px"; c.style.width = sw + "px"; c.style.height = h + 2 * pad + "px";
+        var cw = Math.round(sw * dpr), chh = Math.round((h + 2 * pad) * dpr);
+        if (c.width !== cw || c.height !== chh) { c.width = cw; c.height = chh; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, sw, h + 2 * pad);
+        ctx.drawImage(v, a[3], oy + pad, W, Hh); smear(ctx, v, a[3], oy + pad, W, Hh, pad);
+        ctx.save(); ctx.translate(a[2], 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, oy + pad, W, Hh); smear(ctx, v, 0, oy + pad, W, Hh, pad); ctx.restore();
+      });
+    }
+    (function sideLoop() { if (over) return; if (rolled) drawSidesIntro(); requestAnimationFrame(sideLoop); })();
     place(); addEventListener("resize", place); addEventListener("load", place);
     v.src = "intro.mp4"; v.load();
     function end() {
