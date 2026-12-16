@@ -253,6 +253,12 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #viewsw button:hover { color: #fff; }
 #viewsw button[aria-pressed="true"] { color: #fff; background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .16)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
 #fToggle { display: none; }
+#ui #viewsw { display: flex !important; gap: 10px; padding: 0; border-radius: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+#ui #viewsw button { min-width: 0; padding: calc(10px * var(--ps)) calc(20px * var(--ps)); border-radius: 999px; font: 500 calc(14.5px * var(--ps)) / 1 var(--font-body); letter-spacing: .01em; white-space: nowrap; color: #fff; cursor: pointer;
+  background: var(--blue); border: 1px solid var(--blue-edge); box-shadow: var(--blue-shadow); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); transition: opacity .3s ease, filter .2s ease, background .25s ease, color .25s ease; }
+#ui #viewsw button:hover:not(:disabled):not([aria-pressed="true"]) { color: #fff; filter: brightness(1.15); }
+#ui #viewsw button[aria-pressed="true"] { background: linear-gradient(180deg, #ffffff, #f1ead9); color: #1f4a86; border-color: rgba(255, 255, 255, .9); box-shadow: 0 2px 10px rgba(8, 22, 48, .3); filter: none; }
+#ui #viewsw button:disabled { cursor: default; }
 
 /* Back button: a glass pill in the top right once you are on the roof */
 #back {
@@ -956,6 +962,31 @@ button.rl:hover { filter: brightness(1.22); }
 #pub.stack .ft { font-size: 9.5px; letter-spacing: .04em; }
 #pub.stack .pb { font-size: 11px; letter-spacing: .08em; }
 #pub.stack .vt { height: auto; aspect-ratio: 16 / 9; }
+
+/* ---- Intro (under 5 s): the clip starts close on the tower at dusk and pulls back while light runs up it into daylight; the Selvática logo shows over its first dark second; then the boxes glide in ---- */
+#pubIntro { position: fixed; inset: 0; z-index: 60; background: #0e1a25; overflow: hidden; transition: opacity .7s ease; cursor: pointer; }
+#pubIntro.done { opacity: 0; pointer-events: none; }
+#pubIntro::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05; background-image: radial-gradient(rgba(255, 255, 255, .9) .5px, transparent .6px); background-size: 3px 3px; }   /* a soft grain */
+#pubIntroV { position: absolute; left: 0; top: 0; display: block; opacity: 0; transition: opacity .25s ease; object-fit: cover; }
+#pubIntro.play #pubIntroV { opacity: 1; }
+#pubIntro .lg { position: absolute; left: 50%; top: 50%; width: min(440px, 62vw); transform: translate(-50%, -58%); display: flex; flex-direction: column; align-items: center; gap: 20px; transition: opacity .6s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+#pubIntro .lg img { width: 100%; height: auto; display: block; clip-path: inset(0 100% 0 0); transform: scaleX(1.14); filter: blur(6px) drop-shadow(0 2px 14px rgba(0, 0, 0, 0)); opacity: .2;
+  transition: clip-path .55s cubic-bezier(.5, .05, .2, 1), transform .8s cubic-bezier(.2, .8, .2, 1), filter .6s ease, opacity .5s ease; }
+#pubIntro .lg i { display: block; height: 1px; width: 100%; background: linear-gradient(90deg, rgba(244, 234, 214, 0), rgba(244, 234, 214, .85), rgba(244, 234, 214, 0)); transform: scaleX(0); transition: transform .5s cubic-bezier(.2, .8, .2, 1) .3s; }
+#pubIntro.lgon .lg img { clip-path: inset(0 0 0 0); transform: none; filter: blur(0) drop-shadow(0 2px 14px rgba(0, 0, 0, .55)); opacity: 1; }
+#pubIntro.lgon .lg i { transform: scaleX(1); }
+#pubIntro.lgoff .lg { opacity: 0; transform: translate(-50%, -66%); }
+#pubIntro .skip { position: absolute; right: 26px; bottom: max(22px, env(safe-area-inset-bottom, 0px)); z-index: 1; font: 500 12px/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: rgba(244, 234, 214, .6); background: none; border: 0; cursor: pointer; padding: 8px; }
+#pubIntro .skip:hover { color: #fff; }
+/* the boxes and the PRIME logo wait for the intro, then glide in one after the other */
+#pub #ppL, #pub #ppR, #pub #pubLogo { transition: translate 1s cubic-bezier(.2, .8, .2, 1), opacity .9s ease; }
+#pub.pre #ppL { translate: -70px 0; opacity: 0; }
+#pub.pre #ppR { translate: 70px 0; opacity: 0; }
+#pub.pre #pubLogo { opacity: 0; }
+#pub #ppR { transition-delay: .18s; }
+#pub #pubLogo { transition-delay: .55s; }
+#pub.stack.pre #ppL, #pub.stack.pre #ppR { translate: 0 50px; }
+@media (prefers-reduced-motion: reduce) { #pubIntro { display: none; } }
 </style>
 </head>
 <body>
@@ -973,6 +1004,8 @@ button.rl:hover { filter: brightness(1.22); }
   <video id="vsoc" class="vid" src="social.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="vsocr" class="vid" src="social_r.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <img id="socimg" class="vid" alt="" draggable="false">
+  <video id="vrt" class="vid" muted playsinline preload="none" aria-hidden="true"></video>
+  <video id="vrtr" class="vid" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v3" class="vid" src="stage3.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v5" class="vid" src="stage30_v3.mp4" muted playsinline preload="none" aria-hidden="true"></video>
   <video id="v7" class="vid" src="stage20_k15.mp4" muted playsinline preload="none" aria-hidden="true"></video>
@@ -1023,7 +1056,7 @@ button.rl:hover { filter: brightness(1.22); }
       </div>
     </aside>
     <button id="rtBtn" class="nb" type="button">Rooftop</button><button id="amBtn" class="nb" type="button">Amenities</button>
-    <div id="viewsw" role="group" aria-label="Building view"><button type="button" aria-pressed="true">Front</button><button type="button" aria-pressed="false">Left</button><button type="button" aria-pressed="false">Rear</button><button type="button" aria-pressed="false">Right</button></div>
+    <div id="viewsw" role="group" aria-label="Building view"><button type="button" id="vwL" aria-pressed="false" disabled>&larr; Left view</button><button type="button" id="vwR" aria-pressed="false">Right view &rarr;</button></div>
   </div>
   <button id="req" type="button">Request Information</button>
   <div id="pscr" aria-live="polite">
@@ -1103,6 +1136,12 @@ button.rl:hover { filter: brightness(1.22); }
 <div id="pubVid" role="dialog" aria-label="Project video" aria-hidden="true"><div class="box"><div id="pubVidBox"></div><div id="pubVidHit"></div><div class="vctl"><button type="button" id="pubPP" aria-label="Pause"><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></button><button type="button" id="pubSnd" aria-label="Sound off"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div id="pubPic" role="dialog" aria-label="Area picture" aria-hidden="true"><div class="card"><img id="pubPicI" alt="" draggable="false"><div class="cap" id="pubPicT"></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
 <div id="pubToast" role="status" aria-live="polite"></div>
+
+  <div id="pubIntro" aria-hidden="true">
+    <video id="pubIntroV" muted playsinline preload="auto"></video>
+    <div class="lg"><img src="logo_selvatica.png" alt="" draggable="false"><i></i></div>
+    <button class="skip" type="button">Skip intro</button>
+  </div>
   <button id="back" type="button" aria-label="Back to the building">← Back</button>
   <button id="cta" type="button">Show top view</button>
   <div id="floorsw" data-p="main" role="tablist" aria-label="Level">
@@ -1291,7 +1330,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   var stage = document.getElementById("stage"), tower = document.getElementById("tower");
   var availSvg = document.getElementById("availSvg");
-  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), socimg = document.getElementById("socimg"), topimg = document.getElementById("topimg"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
+  var v8 = document.getElementById("v8"), vp = document.getElementById("vp"), vsoc = document.getElementById("vsoc"), vsocr = document.getElementById("vsocr"), socimg = document.getElementById("socimg"), vrt = document.getElementById("vrt"), vrtr = document.getElementById("vrtr"), topimg = document.getElementById("topimg"), v6 = document.getElementById("v6"), v5 = document.getElementById("v5"), v7 = document.getElementById("v7"), v3 = document.getElementById("v3"), planMain = document.getElementById("planMain"), planTop = document.getElementById("planTop"), areasSvg = document.getElementById("areas");
   var v1 = document.getElementById("v1"), v2 = document.getElementById("v2"), sideL = document.getElementById("sideL"), sideR = document.getElementById("sideR");
   var glass = document.getElementById("glass");
   var WALKS = { 30: {"segs":[{"file":"walk20b_1.mp4","rfile":"walk20b_1r.mp4","frames":817,"dur":34.0417},{"file":"walk20b_2.mp4","rfile":"walk20b_2r.mp4","frames":840,"dur":35.0},{"file":"walk20b_3.mp4","rfile":"walk20b_3r.mp4","frames":192,"dur":8.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":7.0417},{"id":"E02","seg":0,"a":7.0417,"b":13.0417},{"id":"E03","seg":0,"a":13.0417,"b":21.0417},{"id":"E04","seg":0,"a":21.0417,"b":28.0417},{"id":"E05","seg":0,"a":28.0417,"b":34.0417},{"id":"E06","seg":1,"a":0.0,"b":8.0},{"id":"E07","seg":1,"a":8.0,"b":16.0},{"id":"E08","seg":1,"a":16.0,"b":24.0},{"id":"E09","seg":1,"a":16.0,"b":23.9583,"rev":true},{"id":"E10","seg":1,"a":24.0,"b":32.0},{"id":"E11","seg":1,"a":24.0,"b":31.9583,"rev":true},{"id":"E14","seg":1,"a":8.0,"b":15.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":7.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":28.0417,"b":34.0,"rev":true},{"id":"E19","seg":0,"a":21.0417,"b":28.0,"rev":true},{"id":"E20","seg":0,"a":13.0417,"b":21.0,"rev":true},{"id":"E21","seg":0,"a":7.0417,"b":13.0,"rev":true},{"id":"E22","seg":0,"a":0.0,"b":7.0,"rev":true}]}, 20: {"segs":[{"file":"walk20_1.mp4","rfile":"walk20_1r.mp4","frames":719,"dur":29.9583},{"file":"walk20_2.mp4","rfile":"walk20_2r.mp4","frames":792,"dur":33.0},{"file":"walk20_3.mp4","rfile":"walk20_3r.mp4","frames":192,"dur":8.0},{"file":"walk20_4.mp4","rfile":"walk20_4r.mp4","frames":144,"dur":6.0}],"items":[{"id":"E01","seg":0,"a":0.0,"b":6.9583},{"id":"E02","seg":0,"a":6.9583,"b":13.9583},{"id":"E03","seg":0,"a":13.9583,"b":21.9583},{"id":"E04","seg":0,"a":21.9583,"b":29.9583},{"id":"K1","seg":3,"a":0.0,"b":6.0},{"id":"K2","seg":3,"a":0.0,"b":5.9583,"rev":true},{"id":"E05","seg":0,"a":21.9583,"b":29.9166,"rev":true},{"id":"E06","seg":1,"a":0.0,"b":6.0},{"id":"E07","seg":1,"a":6.0,"b":14.0},{"id":"E08","seg":1,"a":14.0,"b":22.0},{"id":"E09","seg":1,"a":14.0,"b":21.9583,"rev":true},{"id":"E10","seg":1,"a":22.0,"b":30.0},{"id":"E11","seg":1,"a":22.0,"b":29.9583,"rev":true},{"id":"E14","seg":1,"a":6.0,"b":13.9583,"rev":true},{"id":"E15","seg":1,"a":0.0,"b":5.9583,"rev":true},{"id":"E16","seg":2,"a":0.0,"b":8.0},{"id":"E17","seg":2,"a":0.0,"b":7.9583,"rev":true},{"id":"E18","seg":0,"a":13.9583,"b":21.9166,"rev":true},{"id":"E19","seg":0,"a":6.9583,"b":13.9166,"rev":true},{"id":"E20","seg":0,"a":0.0,"b":6.9166,"rev":true}]} }, WALK = WALKS[30];   // the apartment walkthroughs (level 30 unit 8, level 20 unit 5): segments (video files) and the clips as ranges inside them
@@ -1334,10 +1373,10 @@ button.rl:hover { filter: brightness(1.22); }
     OY = -(IMG_H * S - h) * 0.5 * k;
     var F = OX > 2 ? Math.min(90, OX * 0.9) : 0;     // the picture's edges fade softly into the blurred sky/sea beside it
     var fade = F ? "linear-gradient(to right, transparent 0, #000 " + F + "px, #000 calc(100% - " + F + "px), transparent 100%)" : "none";
-    lastFade = fade; [tower, v1, v2, vsoc, vsocr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
+    lastFade = fade; [tower, v1, v2, vsoc, vsocr, vrt, vrtr, socimg].forEach(function (el) { el.style.webkitMaskImage = fade; el.style.maskImage = fade; });                // top-anchored at rest, centred once the camera has risen
     tower.style.width = IMG_W * S + "px"; tower.style.height = IMG_H * S + "px";
     tower.style.left = OX + "px"; tower.style.top = OY + "px";
-    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
+    [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vrt, vrtr, socimg, topimg, planMain, planTop, areasSvg, availSvg].concat(WA).concat([wsnap, vintro, voutro]).forEach(function (v) { v.style.width = IMG_W * S + "px"; v.style.height = IMG_H * S + "px"; v.style.left = OX + "px"; v.style.top = OY + "px"; });
   }
 
   function place(b, instant) {
@@ -1550,15 +1589,14 @@ button.rl:hover { filter: brightness(1.22); }
   document.getElementById("lvPrev").addEventListener("click", function () { document.getElementById("fPrev").click(); });   // the arrows beside the level name above the card do the same as the floor selector's
   document.getElementById("lvNext").addEventListener("click", function () { document.getElementById("fNext").click(); });
   document.getElementById("fToggle").addEventListener("click", function () { var o = document.getElementById("filters").classList.toggle("open"); this.setAttribute("aria-expanded", o ? "true" : "false"); });
-  [].forEach.call(document.querySelectorAll("#viewsw button"), function (bt) {   // Front / Left / Rear / Right: only toggles for now
-    bt.addEventListener("click", function () { [].forEach.call(document.querySelectorAll("#viewsw button"), function (o) { o.setAttribute("aria-pressed", o === bt ? "true" : "false"); }); });
-  });
+  // (the Left view / Right view buttons are wired below, after the social area code)
   (function panelScale() {                        // the panels follow the window: designed at 1600 x 900, scaled to fit (portrait uses its own layout)
     function set() { var w = innerWidth, h = innerHeight; var v = w / h < 1 ? "1" : Math.min(w / 1600, h / 900, (h - 120) / 672).toFixed(4); document.getElementById("ui").style.setProperty("--ps", v); stage.style.setProperty("--ps", v); if (typeof planCalc === "function" && curScr === "plan") planCalc(); if (typeof placeRoof === "function") placeRoof(); }
     window.addEventListener("resize", set); set();
   })();
 
   function setBand(b) {
+    if (b && mode === "right") return;                   // the right view has no floor bands (they are drawn for the front view)
     if (b === current) return;
     var first = !current;
     current = b;
@@ -2705,6 +2743,61 @@ button.rl:hover { filter: brightness(1.22); }
       })();
     });
   }
+  // Left view / Right view (buttons at the bottom of the building view). Right view: the camera moves round the building from the front to the right side (right.mp4, one clip);
+  // the boxes fade out for the move and come back when it ends. Left view (from the right view) plays it back (right_r.mp4 is right.mp4 backwards). Any other button pressed
+  // while on the right view first goes back to the front, then does its job.
+  var RATE_VIEW = 1.6;                             // playback speed of the move both ways (1 = natural, 4 s; 1.6 = about 2.5 s)
+  var vwL = gid("vwL"), vwR = gid("vwR");
+  function viewBtns() {
+    vwR.setAttribute("aria-pressed", mode === "right" ? "true" : "false");
+    vwR.disabled = mode !== "hub" && mode !== "right"; vwL.disabled = mode !== "right";
+  }
+  function goRight() {
+    if (mode !== "hub") return;
+    if (availOn) availSet(false);
+    mode = "rvpl"; atTop = false; var my = ++token; viewBtns();
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    vrt.pause(); vrtr.style.opacity = 0;
+    vload(vrt).then(function () { return seekTo(vrt, 0); }).then(function () {
+      if (my !== token) return;
+      vrt.playbackRate = RATE_VIEW; vrt.style.opacity = 1; var pr = vrt.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = vrt.duration || 4.04; dirty = true;
+        if (vrt.currentTime < d - 0.05 && !vrt.ended) { requestAnimationFrame(loop); return; }
+        vrt.pause(); mode = "right"; viewBtns(); vload(vrtr);
+        shade.classList.remove("dim"); ui.classList.remove("hide");   // the boxes come back when the move is over
+      })();
+    });
+  }
+  function goFront(after) {
+    if (mode !== "right") return;
+    mode = "rvpl"; var my = ++token; viewBtns();
+    shade.classList.add("dim"); ui.classList.add("hide");
+    vrtr.pause();
+    vload(vrtr).then(function () { return seekTo(vrtr, 0); }).then(function () {
+      if (my !== token) return;
+      vrtr.playbackRate = RATE_VIEW; vrtr.style.opacity = 1; vrt.style.opacity = 0; var pr = vrtr.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = vrtr.duration || 4.04; dirty = true;
+        if (vrtr.currentTime < d - 0.05 && !vrtr.ended) { requestAnimationFrame(loop); return; }
+        vrtr.pause(); mode = "hub"; atTop = true; show(0); viewBtns(); shade.classList.remove("dim"); ui.classList.remove("hide");
+        requestAnimationFrame(function () { if (my === token) vrtr.style.opacity = 0; });
+        if (after) after();
+      })();
+    });
+  }
+  vwR.addEventListener("click", goRight);
+  vwL.addEventListener("click", function () { goFront(); });
+  vwR.addEventListener("pointerenter", function () { vload(vrt); });
+  vwL.addEventListener("pointerenter", function () { vload(vrtr); });
+  ["lnAvail", "lnRoof", "lnSocial", "matchBtn"].forEach(function (id) {
+    gid(id).addEventListener("click", function (e) { if (mode !== "right") return; e.stopImmediatePropagation(); var b = this; goFront(function () { b.click(); }); }, true);
+  });
+  window.addEventListener("keydown", function (e) { if (e.key === "Escape" && mode === "right") goFront(); });
+  setTimeout(function () { vload(vrt).then(function () { return vload(vrtr); }); }, 25000);   // both clips are fetched quietly once the rest has had its turn
+  viewBtns();
   gid("lnSocial").addEventListener("pointerenter", function () { vload(vsoc); });
   gid("lnSocial").addEventListener("click", goSocial);
   window.addEventListener("resize", function () { fitModal(modal); fitModal(omodal); });
@@ -3042,7 +3135,7 @@ button.rl:hover { filter: brightness(1.22); }
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (+vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var srcEl = atTop ? tower : (+vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
     var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
@@ -3065,7 +3158,7 @@ button.rl:hover { filter: brightness(1.22); }
 
   function tick() {
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
-    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vrt, vrtr].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
     syncScr();
     requestAnimationFrame(tick);
@@ -3220,6 +3313,55 @@ button.rl:hover { filter: brightness(1.22); }
     })();
   })();
 
+
+  // ---- Intro, under 5 s, once per visit (?intro=1 plays it again): the clip (close on the tower at dusk, pulling back while light runs up it
+  //      into daylight, ending on the first screen) with the Selvática logo over its first dark second; then the boxes glide in ----
+  (function pubIntro() {
+    var box = gid("pubIntro"), v = gid("pubIntroV"), pub = gid("pub"), tw = gid("tower"), t = [], over = false, rolled = false;
+    var force = /[?&]intro=1/.test(location.search), seen = false;
+    try { seen = sessionStorage.getItem("selvIntro") === "1"; } catch (e) {}
+    var still = matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // a hard refresh (Cmd/Ctrl+Shift+R) plays it again: the browser can't say which refresh it was, but a hard refresh downloads the page and the
+    // building picture afresh, while a normal refresh takes them from its cache (nothing downloaded) or only checks them (headers, no body)
+    function hard() {
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (!nav || nav.type !== "reload") return false;
+        var full = function (e) { return e.transferSize > 0 && e.transferSize >= e.encodedBodySize; };
+        if (!full(nav)) return false;
+        var img = performance.getEntriesByType("resource").filter(function (e) { return /\/building\.webp(\?|$)/.test(e.name); })[0];
+        return !img || full(img);                        // not loaded yet: it is coming from the network, so this was a hard refresh too
+      } catch (e) { return false; }
+    }
+    if ((seen && !force && !hard()) || still) { box.parentNode.removeChild(box); return; }
+    try { sessionStorage.setItem("selvIntro", "1"); } catch (e) {}
+    pub.classList.add("pre");
+    function place() {                                   // the clip sits exactly where the building picture is, so its last frame is the first screen
+      var r = tw.getBoundingClientRect(); v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.width = r.width + "px"; v.style.height = r.height + "px";
+    }
+    place(); addEventListener("resize", place); addEventListener("load", place);
+    v.src = "intro.mp4"; v.load();
+    function end() {
+      if (over) return; over = true; t.forEach(clearTimeout);
+      box.classList.add("done");
+      setTimeout(function () { pub.classList.remove("pre"); }, 250);
+      setTimeout(function () { removeEventListener("resize", place); if (box.parentNode) box.parentNode.removeChild(box); }, 900);
+    }
+    function roll() {
+      if (over || rolled) return; rolled = true;
+      place(); var p = v.play(); box.classList.add("play");
+      if (p && p.catch) p.catch(end);
+      t.push(setTimeout(function () { box.classList.add("lgoff"); }, 1500));   // the logo leaves as the light starts to climb
+      t.push(setTimeout(end, 5000));                   // never longer than the clip
+    }
+    v.addEventListener("ended", end); v.addEventListener("error", end);
+    t.push(setTimeout(function () { box.classList.add("lgon"); }, 60));
+    if (v.readyState >= 3) roll(); else v.addEventListener("canplay", roll, { once: true });
+    t.push(setTimeout(function () { if (!rolled) end(); }, 1600));   // a slow connection goes straight to the first screen
+    box.addEventListener("click", end);
+    addEventListener("keydown", function (e) { if (!over && /^(Escape|Enter| )$/.test(e.key)) { e.preventDefault(); end(); } }, true);
+    box.addEventListener("wheel", function (e) { e.preventDefault(); end(); }, { passive: false });
+  })();
   window.__tower = { get progress() { return P; }, get time() { return T; }, get mode() { return mode; }, v1: v1, v2: v2, go: go, back: back, v3: v3, goFloor: goFloor, goFloor20: goFloor20, backFloor: backFloor, goSpot: goSpot, backSpot: backSpot, v6: v6, v8: v8, get scroll() { return scrollC; }, get scrollTarget() { return scrollT; }, setScroll: function (q) { scrollT = q; }, get spotIn() { return spotIn; }, v5: v5, walk: { get total() { return wTotal; }, get items() { return wItems; }, setT: function (q) { wT = q; }, state: function () { var l = wItems[wItemAt(wTau, 1)]; return { wT: +wT.toFixed(3), wC: +(wTau / wTotal).toFixed(4), tau: +wTau.toFixed(2), clip: l && l.id, act: wAct ? wKey(wAct) : null, moving: wMoving, ready: wReady }; } }, goTop: goTop, backCorner: backCorner, setPlan: setPlan, get plan() { return plan; } };
 
   window.addEventListener("resize", layout);

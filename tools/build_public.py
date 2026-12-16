@@ -64,7 +64,7 @@ def main():
     # clips the public page never plays are not fetched
     html = sub(html, "var LOW = [v2, v3, v8, v6, vp]", "var LOW = [v2, v3, vsoc, vsocr]")
     html = sub(html, "vload(v6); vload(v8); vload(vp);", "vload(v3);")
-    for vid, f in (("v6", "stage7.mp4"), ("v8", "stage14.mp4"), ("vp", "pool_flight.mp4")):
+    for vid, f in (("v6", "stage7.mp4"), ("v8", "stage14.mp4"), ("vp", "pool_flight.mp4"), ("vrt", "right.mp4"), ("vrtr", "right_r.mp4")):
         html = sub(html, '<video id="%s" class="vid" src="%s"' % (vid, f), '<video id="%s" class="vid"' % vid)
 
     # the public boxes, styles and wiring

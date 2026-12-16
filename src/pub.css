@@ -165,3 +165,28 @@
 #pub.stack .ft { font-size: 9.5px; letter-spacing: .04em; }
 #pub.stack .pb { font-size: 11px; letter-spacing: .08em; }
 #pub.stack .vt { height: auto; aspect-ratio: 16 / 9; }
+
+/* ---- Intro (under 5 s): the clip starts close on the tower at dusk and pulls back while light runs up it into daylight; the Selvática logo shows over its first dark second; then the boxes glide in ---- */
+#pubIntro { position: fixed; inset: 0; z-index: 60; background: #0e1a25; overflow: hidden; transition: opacity .7s ease; cursor: pointer; }
+#pubIntro.done { opacity: 0; pointer-events: none; }
+#pubIntro::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05; background-image: radial-gradient(rgba(255, 255, 255, .9) .5px, transparent .6px); background-size: 3px 3px; }   /* a soft grain */
+#pubIntroV { position: absolute; left: 0; top: 0; display: block; opacity: 0; transition: opacity .25s ease; object-fit: cover; }
+#pubIntro.play #pubIntroV { opacity: 1; }
+#pubIntro .lg { position: absolute; left: 50%; top: 50%; width: min(440px, 62vw); transform: translate(-50%, -58%); display: flex; flex-direction: column; align-items: center; gap: 20px; transition: opacity .6s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+#pubIntro .lg img { width: 100%; height: auto; display: block; clip-path: inset(0 100% 0 0); transform: scaleX(1.14); filter: blur(6px) drop-shadow(0 2px 14px rgba(0, 0, 0, 0)); opacity: .2;
+  transition: clip-path .55s cubic-bezier(.5, .05, .2, 1), transform .8s cubic-bezier(.2, .8, .2, 1), filter .6s ease, opacity .5s ease; }
+#pubIntro .lg i { display: block; height: 1px; width: 100%; background: linear-gradient(90deg, rgba(244, 234, 214, 0), rgba(244, 234, 214, .85), rgba(244, 234, 214, 0)); transform: scaleX(0); transition: transform .5s cubic-bezier(.2, .8, .2, 1) .3s; }
+#pubIntro.lgon .lg img { clip-path: inset(0 0 0 0); transform: none; filter: blur(0) drop-shadow(0 2px 14px rgba(0, 0, 0, .55)); opacity: 1; }
+#pubIntro.lgon .lg i { transform: scaleX(1); }
+#pubIntro.lgoff .lg { opacity: 0; transform: translate(-50%, -66%); }
+#pubIntro .skip { position: absolute; right: 26px; bottom: max(22px, env(safe-area-inset-bottom, 0px)); z-index: 1; font: 500 12px/1 var(--font-body); letter-spacing: .18em; text-transform: uppercase; color: rgba(244, 234, 214, .6); background: none; border: 0; cursor: pointer; padding: 8px; }
+#pubIntro .skip:hover { color: #fff; }
+/* the boxes and the PRIME logo wait for the intro, then glide in one after the other */
+#pub #ppL, #pub #ppR, #pub #pubLogo { transition: translate 1s cubic-bezier(.2, .8, .2, 1), opacity .9s ease; }
+#pub.pre #ppL { translate: -70px 0; opacity: 0; }
+#pub.pre #ppR { translate: 70px 0; opacity: 0; }
+#pub.pre #pubLogo { opacity: 0; }
+#pub #ppR { transition-delay: .18s; }
+#pub #pubLogo { transition-delay: .55s; }
+#pub.stack.pre #ppL, #pub.stack.pre #ppR { translate: 0 50px; }
+@media (prefers-reduced-motion: reduce) { #pubIntro { display: none; } }

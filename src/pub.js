@@ -129,3 +129,52 @@
     })();
   })();
 
+
+  // ---- Intro, under 5 s, once per visit (?intro=1 plays it again): the clip (close on the tower at dusk, pulling back while light runs up it
+  //      into daylight, ending on the first screen) with the Selvática logo over its first dark second; then the boxes glide in ----
+  (function pubIntro() {
+    var box = gid("pubIntro"), v = gid("pubIntroV"), pub = gid("pub"), tw = gid("tower"), t = [], over = false, rolled = false;
+    var force = /[?&]intro=1/.test(location.search), seen = false;
+    try { seen = sessionStorage.getItem("selvIntro") === "1"; } catch (e) {}
+    var still = matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // a hard refresh (Cmd/Ctrl+Shift+R) plays it again: the browser can't say which refresh it was, but a hard refresh downloads the page and the
+    // building picture afresh, while a normal refresh takes them from its cache (nothing downloaded) or only checks them (headers, no body)
+    function hard() {
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (!nav || nav.type !== "reload") return false;
+        var full = function (e) { return e.transferSize > 0 && e.transferSize >= e.encodedBodySize; };
+        if (!full(nav)) return false;
+        var img = performance.getEntriesByType("resource").filter(function (e) { return /\/building\.webp(\?|$)/.test(e.name); })[0];
+        return !img || full(img);                        // not loaded yet: it is coming from the network, so this was a hard refresh too
+      } catch (e) { return false; }
+    }
+    if ((seen && !force && !hard()) || still) { box.parentNode.removeChild(box); return; }
+    try { sessionStorage.setItem("selvIntro", "1"); } catch (e) {}
+    pub.classList.add("pre");
+    function place() {                                   // the clip sits exactly where the building picture is, so its last frame is the first screen
+      var r = tw.getBoundingClientRect(); v.style.left = r.left + "px"; v.style.top = r.top + "px"; v.style.width = r.width + "px"; v.style.height = r.height + "px";
+    }
+    place(); addEventListener("resize", place); addEventListener("load", place);
+    v.src = "intro.mp4"; v.load();
+    function end() {
+      if (over) return; over = true; t.forEach(clearTimeout);
+      box.classList.add("done");
+      setTimeout(function () { pub.classList.remove("pre"); }, 250);
+      setTimeout(function () { removeEventListener("resize", place); if (box.parentNode) box.parentNode.removeChild(box); }, 900);
+    }
+    function roll() {
+      if (over || rolled) return; rolled = true;
+      place(); var p = v.play(); box.classList.add("play");
+      if (p && p.catch) p.catch(end);
+      t.push(setTimeout(function () { box.classList.add("lgoff"); }, 1500));   // the logo leaves as the light starts to climb
+      t.push(setTimeout(end, 5000));                   // never longer than the clip
+    }
+    v.addEventListener("ended", end); v.addEventListener("error", end);
+    t.push(setTimeout(function () { box.classList.add("lgon"); }, 60));
+    if (v.readyState >= 3) roll(); else v.addEventListener("canplay", roll, { once: true });
+    t.push(setTimeout(function () { if (!rolled) end(); }, 1600));   // a slow connection goes straight to the first screen
+    box.addEventListener("click", end);
+    addEventListener("keydown", function (e) { if (!over && /^(Escape|Enter| )$/.test(e.key)) { e.preventDefault(); end(); } }, true);
+    box.addEventListener("wheel", function (e) { e.preventDefault(); end(); }, { passive: false });
+  })();
