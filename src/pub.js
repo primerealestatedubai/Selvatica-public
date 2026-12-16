@@ -1,17 +1,65 @@
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
-    var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vv = gid("pubVidV"), tm = 0, moved = false;
+    var pub = gid("pub"), cue = gid("pubCue"), cueT = cue.firstChild, toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
+    var YT = "WNP9bvKgiaM";                              // the project video on YouTube (the same one as the login screen of the developer page)
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
-    function fit() {                                      // each box shrinks to fit the window height
-      ["ppL", "ppR"].forEach(function (id) {
-        var p = gid(id), h = p.offsetHeight, w = p.offsetWidth, k = Math.min(1, (innerHeight - 36) / h, (innerWidth * 0.27) / w);
-        p.style.setProperty("--k", Math.max(0.55, k).toFixed(4));
-      });
+    function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
+      var L = gid("ppL"), R = gid("ppR"), logo = gid("pubLogo"), W = innerWidth, H = innerHeight, M = parseFloat(getComputedStyle(pub).getPropertyValue("--m")) || 36;
+      var tw = 0.18 * H + 14;                             // half the width of the tower on the picture, plus a little air
+      var kw = Math.min((W / 2 - tw - M) / L.offsetWidth, (W / 2 - tw - M) / R.offsetWidth);
+      var top = 24, bot = Math.max(28, H * 0.06), lr = (logo.naturalHeight / (logo.naturalWidth || 1)) || 0.42, lg = 168 * lr + 26;   // lg: the logo and the gap under it, at scale 1
+      var kh = Math.min((H - top - bot) / R.offsetHeight, (H - top - bot) / (L.offsetHeight + lg));
+      var k = Math.min(1.25, kw, kh), stack = k < 0.6 || W / H < 1.05;
+      pub.classList.toggle("stack", stack);
+      if (stack) { L.style.top = R.style.top = ""; return; }
+      pub.style.setProperty("--k", k.toFixed(4));
+      var lb = top + lg * k, rh = R.offsetHeight * k, lh = L.offsetHeight * k;
+      var rt = Math.max(top, (H - bot - rh + top) / 2 - 10), lt = Math.max(lb, rt + rh - lh);   // the right box centred; the left box under the logo, its foot level with the right box
+      R.style.top = rt.toFixed(1) + "px"; L.style.top = lt.toFixed(1) + "px";
     }
-    addEventListener("resize", fit); fit(); setTimeout(fit, 300); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    addEventListener("resize", function () { requestAnimationFrame(function () { if (mode === "floor" && planGate) planCalc(); }); });   // the plan is placed again once the picture has its new size
+    addEventListener("resize", fit); fit(); setTimeout(fit, 300); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); gid("pubLogo").addEventListener("load", fit);
+
+    // the project video: a muted preview plays in the box, the full video with sound in the pop-up
+    var ytUrl = function (o) { return "https://www.youtube-nocookie.com/embed/" + YT + "?" + o + "&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3"; };
+    (function () {
+      var f = document.createElement("iframe"); f.setAttribute("allow", "autoplay; encrypted-media"); f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true"); f.setAttribute("title", "");
+      f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); f.src = ytUrl("autoplay=1&mute=1&loop=1&playlist=" + YT + "&controls=0&disablekb=1&fs=0");
+      var b = gid("pubFilm"); b.insertBefore(f, b.firstChild);
+    })();
+    // the pop-up: no YouTube controls and no hover, so the title, channel name and bars never show; the frame is cropped a little top and bottom
+    // so the title strip and the YouTube mark fall outside it. Our own buttons: sound on / off, play / pause.
+    var pf = null, pMuted = false, pPaused = false, sndB = gid("pubSnd"), ppB = gid("pubPP");
+    function yc(fn, args) { try { pf && pf.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: args || [] }), "*"); } catch (e) {} }
+    function setSnd(m) { pMuted = m; sndB.classList.toggle("muted", m); sndB.setAttribute("aria-label", m ? "Sound on" : "Sound off"); }
+    function setPP(p) { pPaused = p; ppB.classList.toggle("paused", p); ppB.setAttribute("aria-label", p ? "Play" : "Pause"); }
+    addEventListener("message", function (e) {
+      if (!pf || e.source !== pf.contentWindow || typeof e.data !== "string") return;
+      var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      var st = d && (d.event === "onStateChange" ? d.info : d.info && d.info.playerState);
+      if (st === 1) { vbox.classList.add("live"); setPP(false); }
+      if (d && d.info && typeof d.info.muted === "boolean") setSnd(d.info.muted);
+    });
+    function film(on) {
+      vbox.classList.toggle("on", on); vbox.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on) {
+        vbox.classList.remove("live"); setSnd(false); setPP(false);
+        vhold.innerHTML = '<iframe src="' + ytUrl("autoplay=1&controls=0&disablekb=1&fs=0&loop=1&playlist=" + YT + "&enablejsapi=1") + '" title="Selvática Residences project video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>';
+        pf = vhold.firstChild; var t0 = Date.now();
+        pf.addEventListener("load", function () { try { pf.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (x) {} });
+        (function kick() {                                // if the browser will not start it with sound, it starts muted and the sound button shows "off"
+          if (!pf || !vbox.classList.contains("on") || vbox.classList.contains("live")) return;
+          if (Date.now() - t0 > 2500) { yc("mute"); yc("playVideo"); setSnd(true); setTimeout(function () { if (pf) vbox.classList.add("live"); }, 900); return; }   // (shown in any case, even if YouTube never reports back)
+          setTimeout(kick, 400);
+        })();
+      } else { pf = null; setTimeout(function () { if (!vbox.classList.contains("on")) vhold.innerHTML = ""; }, 380); }
+    }
+    sndB.addEventListener("click", function () { if (pMuted) { yc("unMute"); yc("setVolume", [100]); setSnd(false); } else { yc("mute"); setSnd(true); } });
+    ppB.addEventListener("click", function () { if (pPaused) { yc("playVideo"); setPP(false); } else { yc("pauseVideo"); setPP(true); } });
+    gid("pubVidHit").addEventListener("click", function () { ppB.click(); });
 
     // residences: 80 m² is the level 20 unit, 110 m² the level 30 unit; the other two are not built yet
-    [].forEach.call(pub.querySelectorAll(".rc"), function (b) {
+    [].forEach.call(pub.querySelectorAll(".cd[data-u]"), function (b) {
       var u = b.getAttribute("data-u");
       b.addEventListener("pointerenter", function () { if (u === "80") vload(v7); else if (u === "110") { vload(v1); vload(v5); } });
       b.addEventListener("click", function () {
@@ -20,17 +68,12 @@
       });
     });
     // lifestyle: Rooftop flies to the rooftop, Amenities to the social terrace; Lobby and F&B have no animation yet
-    [].forEach.call(pub.querySelectorAll(".lc"), function (b) {
+    [].forEach.call(pub.querySelectorAll(".cd[data-l]"), function (b) {
       var l = b.getAttribute("data-l");
       b.addEventListener("pointerenter", function () { if (l === "rooftop") vload(v2); else if (l === "amenities") vload(vsoc); });
       b.addEventListener("click", function () { if (mode !== "hub") return; if (l === "rooftop") go(); else if (l === "amenities") goSocial(); });
     });
 
-    // the project film
-    function film(on) {
-      vbox.classList.toggle("on", on); vbox.setAttribute("aria-hidden", on ? "false" : "true");
-      if (on) { vv.preload = "auto"; try { vv.currentTime = 0; } catch (e) {} var pr = vv.play(); if (pr && pr.catch) pr.catch(function () {}); } else vv.pause();
-    }
     gid("pubFilm").addEventListener("click", function () { film(true); });
     gid("pubWatch").addEventListener("click", function () { film(true); });
     vbox.addEventListener("click", function (e) { if (e.target === vbox || (e.target.closest && e.target.closest(".x"))) film(false); });
@@ -47,11 +90,12 @@
         var v = (f.value || "").trim(), good = !!v;
         if (f.type === "email") good = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
         if (f.type === "tel") good = v.replace(/\D/g, "").length >= 6;
-        f.classList.toggle("bad", !good); if (!good) ok = false;
+        f.closest(".fl").classList.toggle("bad", !good); if (!good) ok = false;
       });
       if (ok) gid("pubFormBox").classList.add("sent");
     });
-    form.addEventListener("input", function (e) { if (e.target.classList) e.target.classList.remove("bad"); });
+    form.addEventListener("input", function (e) { var l = e.target.closest && e.target.closest(".fl"); if (l) l.classList.remove("bad"); });
+    form.addEventListener("change", function (e) { var l = e.target.closest && e.target.closest(".fl"); if (l) l.classList.remove("bad"); });
     ["wheel", "touchmove"].forEach(function (ev) { pub.addEventListener(ev, function (e) { if (mode === "hub") e.stopPropagation(); }, { passive: true }); });
 
     // the floor plan fills the screen; the first scroll (or swipe, arrow key, or a tap on the cue) starts the virtual tour
