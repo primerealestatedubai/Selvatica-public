@@ -141,7 +141,7 @@
     vbox.addEventListener("click", function (e) { if (e.target === vbox || (e.target.closest && e.target.closest(".x"))) film(false); });
     ["wheel", "touchstart", "touchmove", "keydown"].forEach(function (ev) { vbox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && vbox.classList.contains("on")) { film(false); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-    gid("pubBro").addEventListener("click", function () { say("The brochure will be available soon"); });
+    gid("pubBro").addEventListener("click", function () { if (window.openBrochure) window.openBrochure(); else say("The brochure will be available soon"); });   // the brochure pop-up comes from the developer page (broJs)
     gid("pubTour").addEventListener("click", function () { if (mode === "hub") goFloor(); });
 
     // the request form (there is no mail service behind it yet: it checks the fields and thanks the visitor)

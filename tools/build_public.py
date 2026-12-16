@@ -77,6 +77,18 @@ def main():
                 break
         else:
             missing.append(n)
+    # the brochure pop-up builds its page paths in script (brochure/p01.webp ... p40.webp): copy the whole folder
+    if 'id="bpop"' in html:
+        bsrc, bdst = os.path.join(dev, "brochure"), os.path.join(HERE, "brochure")
+        if not os.path.isdir(bsrc):
+            missing.append("brochure/")
+        else:
+            os.makedirs(bdst, exist_ok=True)
+            for n in sorted(os.listdir(bsrc)):
+                p, dst = os.path.join(bsrc, n), os.path.join(bdst, n)
+                if not os.path.isfile(dst) or os.path.getsize(dst) != os.path.getsize(p) or os.path.getmtime(dst) < os.path.getmtime(p):
+                    shutil.copy2(p, dst)
+            print("brochure: %d pages" % len(os.listdir(bdst)))
     print("index.html written; %d files referenced" % len(names))
     if missing:
         print("not found (check):", ", ".join(missing))
