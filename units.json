@@ -1,0 +1,302 @@
+{
+ "_readme": "PLACEHOLDER DATA. Edit this file to change the unit details and which units are reserved or sold. 'types' describes the 9 units of a floor plan (beds, interior and exterior area in m2, view 'sea' or 'city', bay = which third of the facade (0 left, 1 centre, 2 right) the unit shows in on the availability overlay). Price = total area x (base + perLevel x level), rounded to 1,000 USD. 'reserved' and 'sold' list, per level, the unit numbers (1 to 9) that are reserved or sold; any unit not listed is available. Levels 6 to 32 share the same floor plan. override: per level and unit, replaces the unit type (used for the two walkthrough units: level 30 unit 8 = 110 m2, level 20 unit 5 = 81 m2, both 2 bedrooms). Levels 1 to 5 (the podium) use the same plan and unit types as the other levels. Total areas (interior + exterior) follow the typical floor plan. priceArea: the area the price is worked out from (kept from the earlier placeholder sizes so the prices stay as they were).",
+ "price": {
+  "base": 4890,
+  "perLevel": 54
+ },
+ "types": {
+  "1": {
+   "beds": 2,
+   "interior": 100,
+   "exterior": 15,
+   "view": "sea",
+   "bay": 2,
+   "baths": 2,
+   "priceArea": 110
+  },
+  "2": {
+   "beds": 2,
+   "interior": 71,
+   "exterior": 10,
+   "view": "sea",
+   "bay": 2,
+   "baths": 2,
+   "priceArea": 98
+  },
+  "3": {
+   "beds": 2,
+   "interior": 75,
+   "exterior": 10,
+   "view": "sea",
+   "bay": 1,
+   "baths": 2,
+   "priceArea": 104
+  },
+  "4": {
+   "beds": 1,
+   "interior": 56,
+   "exterior": 6,
+   "view": "sea",
+   "bay": 2,
+   "baths": 1,
+   "priceArea": 72
+  },
+  "5": {
+   "beds": 2,
+   "interior": 71,
+   "exterior": 10,
+   "view": "city",
+   "bay": 1,
+   "baths": 2,
+   "priceArea": 96
+  },
+  "6": {
+   "beds": 3,
+   "interior": 97,
+   "exterior": 15,
+   "view": "city",
+   "bay": 0,
+   "baths": 3,
+   "priceArea": 128
+  },
+  "7": {
+   "beds": 2,
+   "interior": 66,
+   "exterior": 12,
+   "view": "city",
+   "bay": 0,
+   "baths": 2,
+   "priceArea": 104
+  },
+  "8": {
+   "beds": 3,
+   "interior": 96,
+   "exterior": 14,
+   "view": "city",
+   "bay": 0,
+   "baths": 3,
+   "priceArea": 130
+  },
+  "9": {
+   "beds": 1,
+   "interior": 56,
+   "exterior": 6,
+   "view": "city",
+   "bay": 1,
+   "baths": 1,
+   "priceArea": 78
+  }
+ },
+ "reserved": {
+  "6": [
+   9
+  ],
+  "7": [
+   2,
+   8
+  ],
+  "8": [
+   7
+  ],
+  "9": [
+   3
+  ],
+  "10": [
+   2
+  ],
+  "12": [
+   6
+  ],
+  "14": [
+   1
+  ],
+  "17": [
+   1,
+   4
+  ],
+  "19": [
+   5
+  ],
+  "22": [
+   2,
+   5,
+   8
+  ],
+  "23": [
+   4
+  ],
+  "24": [
+   3
+  ],
+  "25": [
+   8
+  ],
+  "27": [
+   9
+  ],
+  "28": [
+   5
+  ],
+  "29": [
+   1,
+   4
+  ],
+  "31": [
+   2,
+   5
+  ],
+  "32": [
+   4
+  ],
+  "1": [
+   3
+  ],
+  "2": [
+   7
+  ],
+  "3": [
+   2,
+   9
+  ],
+  "4": [
+   5
+  ],
+  "5": [
+   1
+  ]
+ },
+ "sold": {
+  "6": [
+   1
+  ],
+  "7": [
+   6
+  ],
+  "8": [
+   5,
+   6
+  ],
+  "9": [
+   7,
+   8
+  ],
+  "10": [
+   7
+  ],
+  "11": [
+   5,
+   9
+  ],
+  "12": [
+   7,
+   8
+  ],
+  "13": [
+   4,
+   9
+  ],
+  "14": [
+   2,
+   8
+  ],
+  "15": [
+   1,
+   2,
+   4
+  ],
+  "16": [
+   3,
+   6,
+   7
+  ],
+  "18": [
+   4,
+   5,
+   8
+  ],
+  "19": [
+   9
+  ],
+  "20": [
+   3,
+   8
+  ],
+  "21": [
+   1,
+   5
+  ],
+  "23": [
+   5
+  ],
+  "24": [
+   8
+  ],
+  "25": [
+   1,
+   6
+  ],
+  "26": [
+   2,
+   3
+  ],
+  "27": [
+   5
+  ],
+  "28": [
+   1,
+   3
+  ],
+  "29": [
+   3
+  ],
+  "30": [
+   1,
+   7
+  ],
+  "31": [
+   9
+  ],
+  "32": [
+   3
+  ],
+  "1": [
+   4,
+   8
+  ],
+  "2": [
+   1,
+   6
+  ],
+  "3": [
+   5
+  ],
+  "4": [
+   2,
+   7
+  ],
+  "5": [
+   3,
+   8
+  ]
+ },
+ "override": {
+  "30": {
+   "8": {
+    "beds": 2,
+    "interior": 98,
+    "exterior": 12,
+    "baths": 2,
+    "priceArea": 110
+   }
+  },
+  "20": {
+   "5": {
+    "beds": 2,
+    "interior": 73,
+    "exterior": 8,
+    "baths": 2,
+    "priceArea": 80
+   }
+  }
+ }
+}
