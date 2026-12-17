@@ -13,7 +13,7 @@
 
   // ---- Lobby and F&B: a flight from the building into the area (one clip), "Back to Building" plays it backwards (a second clip) ----
   //      Lobby: building → close-up of the entrance → the lobby. F&B: the camera goes round to the right side of the building, then down to the shops.
-  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" } };   // F&B joins once its clip is approved
+  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" }, fb: { f: "fb.mp4", r: "fb_r.mp4", t: "F&B Outlets" } };
   var pubFlying = null, pubFlyEnd = false;
   var flyBox = gid("pubFly"), flyF = gid("pubFlyF"), flyR = gid("pubFlyR"), flyBack = gid("pubFlyBack");
   // the clip covers the whole window (no mirrored side fill): it fades in over the page on its first frame, then plays; on the way back the
