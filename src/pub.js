@@ -16,7 +16,7 @@
   //      The same system as Rooftop and Amenities: the clip plays in the building's place on the page, its first frame is the building picture,
   //      the side strips mirror each frame (drawSides asks pubFlySrc() which clip is showing), and the picture eases from the full tower height
   //      to the full window width as the clip plays (setScale), so nothing jumps when the flight starts or ends.
-  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" }, fb: { f: "fb.mp4", r: "fb_r.mp4", t: "F&B Outlets", rate: 1.5 } };   // rate: playback speed both ways (F&B 1.5 = about 2.7 s)
+  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby", rate: 1.5 }, fb: { f: "fb.mp4", r: "fb_r.mp4", t: "F&B Outlets", rate: 1.5 } };   // rate: playback speed both ways (1.5: Lobby about 2.2 s, F&B about 2.7 s)
   var pubFlying = null, pubFlyEnd = false, pubFlyV = null;
   var flyBox = gid("pubFly"), flyBack = gid("pubFlyBack");
   Object.keys(PUBFLY).forEach(function (k) {             // one video element per clip (vload keeps its state per element), in the stage beside the other flights
