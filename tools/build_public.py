@@ -57,6 +57,9 @@ def main():
     for vid, f in (("v6", "stage7.mp4"), ("v8", "stage14.mp4"), ("vp", "pool_flight.mp4"), ("vrt", "right.mp4"), ("vrtr", "right_r.mp4")):
         html = sub(html, '<video id="%s" class="vid" src="%s"' % (vid, f), '<video id="%s" class="vid"' % vid)
 
+    # the side strips also mirror the Lobby / F&B flights of the public page (src/pub.js: pubFlySrc() names the clip showing, or null)
+    html = sub(html, "var srcEl = atTop ? tower : (", "var srcEl = atTop ? tower : (typeof pubFlySrc === \"function\" && pubFlySrc()) || (")
+
     # the public boxes, styles and wiring
     html = sub(html, "</style>\n</head>", "</style>\n<style id=\"pubCss\">\n" + rd("pub.css") + "</style>\n</head>")
     html = sub(html, '  <button id="back" type="button"', rd("pub.html") + '  <button id="back" type="button"')

@@ -217,8 +217,6 @@
 #pubFly { position: fixed; inset: 0; z-index: 30; display: none; background: transparent; overflow: hidden; opacity: 0; transition: opacity .32s ease; }
 #pubFly.in { opacity: 1; }
 #pubFly.on { display: block; }
-#pubFly video { position: absolute; left: 0; top: 0; display: block; opacity: 0; object-fit: cover; }
-#pubFly video.show { opacity: 1; }
 #pubFlyBack { position: absolute; left: var(--m, 36px); bottom: max(30px, env(safe-area-inset-bottom, 0px)); opacity: 0; pointer-events: none; transform: translate(0, 12px);
   font: 500 calc(15px * var(--ps, 1)) / 1 var(--font-body); letter-spacing: .02em; color: #fff; cursor: pointer; white-space: nowrap;
   padding: calc(12px * var(--ps, 1)) calc(22px * var(--ps, 1)); border-radius: 999px; background: var(--blue); border: 1px solid var(--blue-edge); box-shadow: var(--blue-shadow);

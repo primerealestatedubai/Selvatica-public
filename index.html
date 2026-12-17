@@ -1049,8 +1049,6 @@ button.rl:hover { filter: brightness(1.22); }
 #pubFly { position: fixed; inset: 0; z-index: 30; display: none; background: transparent; overflow: hidden; opacity: 0; transition: opacity .32s ease; }
 #pubFly.in { opacity: 1; }
 #pubFly.on { display: block; }
-#pubFly video { position: absolute; left: 0; top: 0; display: block; opacity: 0; object-fit: cover; }
-#pubFly video.show { opacity: 1; }
 #pubFlyBack { position: absolute; left: var(--m, 36px); bottom: max(30px, env(safe-area-inset-bottom, 0px)); opacity: 0; pointer-events: none; transform: translate(0, 12px);
   font: 500 calc(15px * var(--ps, 1)) / 1 var(--font-body); letter-spacing: .02em; color: #fff; cursor: pointer; white-space: nowrap;
   padding: calc(12px * var(--ps, 1)) calc(22px * var(--ps, 1)); border-radius: 999px; background: var(--blue); border: 1px solid var(--blue-edge); box-shadow: var(--blue-shadow);
@@ -1214,8 +1212,6 @@ button.rl:hover { filter: brightness(1.22); }
   </div>
 
   <div id="pubFly" aria-hidden="true">
-    <video id="pubFlyF" muted playsinline preload="none"></video>
-    <video id="pubFlyR" muted playsinline preload="none"></video>
     <button id="pubFlyBack" type="button">&larr; Back to Building</button>
   </div>
   <button id="back" type="button" aria-label="Back to the building">← Back</button>
@@ -3213,7 +3209,7 @@ button.rl:hover { filter: brightness(1.22); }
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (+vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var srcEl = atTop ? tower : (typeof pubFlySrc === "function" && pubFlySrc()) || (+vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
     var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
@@ -3275,50 +3271,74 @@ button.rl:hover { filter: brightness(1.22); }
 
   // ---- Lobby and F&B: a flight from the building into the area (one clip), "Back to Building" plays it backwards (a second clip) ----
   //      Lobby: building → close-up of the entrance → the lobby. F&B: the camera goes round to the right side of the building, then down to the shops.
+  //      The same system as Rooftop and Amenities: the clip plays in the building's place on the page, its first frame is the building picture,
+  //      the side strips mirror each frame (drawSides asks pubFlySrc() which clip is showing), and the picture eases from the full tower height
+  //      to the full window width as the clip plays (setScale), so nothing jumps when the flight starts or ends.
   var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" }, fb: { f: "fb.mp4", r: "fb_r.mp4", t: "F&B Outlets" } };
-  var pubFlying = null, pubFlyEnd = false;
-  var flyBox = gid("pubFly"), flyF = gid("pubFlyF"), flyR = gid("pubFlyR"), flyBack = gid("pubFlyBack");
-  // the clip covers the whole window (no mirrored side fill): it fades in over the page on its first frame, then plays; on the way back the
-  // reverse clip ends on the building and the overlay fades out onto the page
-  function flyPlace() {
-    var r = tower.getBoundingClientRect(), w = innerWidth, h = innerHeight;
-    var cs = Math.max(w / r.width, h / r.height), cw = r.width * cs, ch = r.height * cs;
-    [flyF, flyR].forEach(function (v) { v.style.left = (w - cw) / 2 + "px"; v.style.top = (h - ch) / 2 + "px"; v.style.width = cw + "px"; v.style.height = ch + "px"; });
+  var pubFlying = null, pubFlyEnd = false, pubFlyV = null;
+  var flyBox = gid("pubFly"), flyBack = gid("pubFlyBack");
+  Object.keys(PUBFLY).forEach(function (k) {             // one video element per clip (vload keeps its state per element), in the stage beside the other flights
+    var c = PUBFLY[k];
+    c.vf = document.createElement("video"); c.vr = document.createElement("video");
+    [[c.vf, c.f, "pubFlyF_" + k], [c.vr, c.r, "pubFlyR_" + k]].forEach(function (a) {
+      var v = a[0]; v.id = a[2]; v.className = "vid"; v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "none";
+      v.setAttribute("aria-hidden", "true"); v.src = a[1]; stage.insertBefore(v, vsocr.nextSibling);
+    });
+  });
+  function pubFlySrc() { return pubFlying && pubFlyV && +pubFlyV.style.opacity > 0 ? pubFlyV : null; }
+  function flyPlace() {                                  // the clip takes the building picture's exact place and soft edges (setScale has just set them)
+    if (!pubFlying) return; var c = PUBFLY[pubFlying];
+    [c.vf, c.vr].forEach(function (v) {
+      v.style.left = tower.style.left; v.style.top = tower.style.top; v.style.width = tower.style.width; v.style.height = tower.style.height;
+      v.style.webkitMaskImage = v.style.maskImage = tower.style.maskImage || "none";
+    });
   }
   function pubFlyPre(k) {                               // hovering the card starts loading its flight
-    var c = PUBFLY[k]; if (!c || pubFlying) return;
-    if (flyF.getAttribute("src") !== c.f) { flyF.preload = "auto"; flyF.src = c.f; flyF.load(); }
+    var c = PUBFLY[k]; if (!c || pubFlying) return; vload(c.vf);
   }
-  function flyShow(v, other) { v.classList.add("show"); other.classList.remove("show"); }
   function pubFlyGo(k) {
     var c = PUBFLY[k]; if (!c || pubFlying || mode !== "hub") return;
-    pubFlying = k; pubFlyEnd = false; flyBox.classList.remove("end");
-    pubFlyPre(k); flyPlace();
-    flyR.preload = "auto"; if (flyR.getAttribute("src") !== c.r) { flyR.src = c.r; flyR.load(); }
-    var start = function () {
-      if (pubFlying !== k) return;
-      try { flyF.currentTime = 0; } catch (e) {}
-      flyBox.classList.add("on"); flyBox.setAttribute("aria-hidden", "false"); flyShow(flyF, flyR);
-      void flyBox.offsetWidth; flyBox.classList.add("in");
-      setTimeout(function () { if (pubFlying !== k) return; var p = flyF.play(); if (p && p.catch) p.catch(function () {}); }, 320);
-    };
-    if (flyF.readyState >= 2) start(); else flyF.addEventListener("loadeddata", start, { once: true });
+    if (availOn) availSet(false);
+    pubFlying = k; pubFlyEnd = false; mode = "pubfly"; atTop = false; var my = ++token;
+    setBand(null); shade.classList.add("dim"); ui.classList.add("hide");
+    c.vf.pause(); c.vr.style.opacity = 0; flyPlace();
+    vload(c.vf).then(function () { return seekTo(c.vf, 0); }).then(function () {
+      if (my !== token) return;
+      pubFlyV = c.vf; c.vf.playbackRate = 1; c.vf.style.opacity = 1; var pr = c.vf.play(); if (pr && pr.catch) pr.catch(function () {});
+      vload(c.vr);
+      (function loop() {
+        if (my !== token) return;
+        var d = c.vf.duration || 4, t = c.vf.currentTime;
+        setScale(Math.min(1, t / d)); flyPlace(); dirty = true;
+        if (t < d - 0.05 && !c.vf.ended) { requestAnimationFrame(loop); return; }
+        c.vf.pause(); setScale(1); flyPlace(); dirty = true; pubFlyEnd = true;
+        flyBox.classList.add("on"); flyBox.setAttribute("aria-hidden", "false"); void flyBox.offsetWidth; flyBox.classList.add("in", "end");
+        setTimeout(function () { if (pubFlyEnd) flyBack.focus({ preventScroll: true }); }, 500);
+      })();
+    });
   }
-  flyF.addEventListener("ended", function () { if (!pubFlying) return; pubFlyEnd = true; flyBox.classList.add("end"); setTimeout(function () { if (pubFlyEnd) flyBack.focus({ preventScroll: true }); }, 500); });
-  function pubFlyBackGo() {
-    if (!pubFlying || !pubFlyEnd) return; pubFlyEnd = false; flyBox.classList.remove("end");
-    var run = function () { try { flyR.currentTime = 0; } catch (e) {} flyShow(flyR, flyF); var p = flyR.play(); if (p && p.catch) p.catch(flyDone); };
-    if (flyR.readyState >= 2) run(); else flyR.addEventListener("loadeddata", run, { once: true });
+  function pubFlyBackGo() {                              // Back plays the same move in reverse, the area to the whole building; the boxes ease in at the end
+    if (!pubFlying || !pubFlyEnd) return;
+    var c = PUBFLY[pubFlying], my = ++token, uiBack = false; pubFlyEnd = false;
+    flyBox.classList.remove("end", "in");
+    c.vr.pause();
+    vload(c.vr).then(function () { return seekTo(c.vr, 0); }).then(function () {
+      if (my !== token) return;
+      pubFlyV = c.vr; c.vr.playbackRate = 1; c.vr.style.opacity = 1; c.vf.style.opacity = 0; var pr = c.vr.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = c.vr.duration || 4, t = c.vr.currentTime;
+        setScale(Math.max(0, 1 - t / d)); flyPlace(); dirty = true;
+        if (!uiBack && t > d * 0.85) { uiBack = true; shade.classList.remove("dim"); ui.classList.remove("hide"); }
+        if (t < d - 0.05 && !c.vr.ended) { requestAnimationFrame(loop); return; }
+        c.vr.pause(); flyBox.classList.remove("on"); flyBox.setAttribute("aria-hidden", "true");
+        mode = "hub"; atTop = true; show(0); shade.classList.remove("dim"); ui.classList.remove("hide");
+        requestAnimationFrame(function () { if (my !== token) return; c.vr.style.opacity = 0; pubFlying = null; pubFlyV = null; dirty = true; });
+      })();
+    });
   }
-  function flyDone() {                                   // back on the building: the overlay fades onto the page, the boxes come back
-    flyBox.classList.remove("in", "end"); pubFlyEnd = false;
-    setTimeout(function () {
-      flyBox.classList.remove("on"); flyBox.setAttribute("aria-hidden", "true"); flyF.classList.remove("show"); flyR.classList.remove("show"); pubFlying = null;
-    }, 380);
-  }
-  flyR.addEventListener("ended", function () { if (pubFlying) flyDone(); });
   flyBack.addEventListener("click", pubFlyBackGo);
-  addEventListener("resize", function () { if (pubFlying) flyPlace(); });
+  addEventListener("resize", function () { if (pubFlying) requestAnimationFrame(flyPlace); });
   addEventListener("keydown", function (e) { if (pubFlying && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); pubFlyBackGo(); } }, true);
   ["wheel", "touchstart", "touchmove", "pointerdown"].forEach(function (ev) { flyBox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
 
