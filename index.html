@@ -2713,7 +2713,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 
   // the back button's place and words follow the screen
   function syncScr() {
-    var s = mode === "roof" || mode === "lobby" || mode === "social" || mode === "socaz" || mode === "socarea" || mode === "topaz" || mode === "toparea" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
+    var s = mode === "topaz" && topBack ? "" : mode === "roof" || mode === "lobby" || mode === "social" || mode === "socaz" || mode === "socarea" || mode === "topaz" || mode === "toparea" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
     if (s !== curScr) {
       curScr = s; stage.setAttribute("data-scr", s);
       backBtn.textContent = (mode === "topaz" || mode === "toparea") ? "\u2190 Back to Top Floor" : s === "tour" ? "← Back to Residence " + planNum + " Overview" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
@@ -2785,7 +2785,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 
   // Top floor: Solarium / Pool / Firepit play a short flight from the plan down to the area (top_*.mp4, 4 s); its last frame is the area's picture,
   // which then stays on screen. Back plays the same flight backwards (top_*_r.mp4) and ends on the plan. The clips were lined up with the plan and the pictures beforehand.
-  var TAREAS = ["top_solarium.webp", "top_pool.webp", "top_firepit.webp"], TCLIP = ["top_solarium", "top_pool", "top_firepit"], topCache = {}, topCur = null, RATE_TOP = 1;   // r.ai picks the clip
+  var TAREAS = ["top_solarium.webp", "top_pool.webp", "top_firepit.webp"], TCLIP = ["top_solarium", "top_pool", "top_firepit"], topCache = {}, topCur = null, RATE_TOP = 2, topBack = false;   // r.ai picks the clip; RATE_TOP: playback speed both ways (2: about 2 s); topBack: the way back has reached the top floor controls
   var VT = TCLIP.map(function (n) {                 // one forward and one backward video per area, above the plan and under the picture
     function mk(f) { var v = document.createElement("video"); v.className = "vid tclip"; v.muted = true; v.playsInline = true; v.preload = "none"; v.setAttribute("aria-hidden", "true"); v.src = f; planTop.parentNode.insertBefore(v, topimg); return v; }
     return { f: mk(n + ".mp4"), r: mk(n + "_r.mp4") };
@@ -2809,7 +2809,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   }
   function goTopArea(r) {
     if (mode !== "top" || plan !== "top" || r.ai === undefined) return;
-    mode = "topaz"; topCur = r; var my = ++token, c = VT[r.ai]; setHot(null); topPre();
+    mode = "topaz"; topCur = r; topBack = false; var my = ++token, c = VT[r.ai]; setHot(null); topPre();
     xscr.classList.remove("on"); floorsw.classList.remove("on"); cta.classList.remove("on");
     topimg.src = TAREAS[r.ai]; topimg.style.transition = "none"; topimg.style.transform = ""; topimg.style.opacity = 0;
     playTop(c.f, my, null, function () {
@@ -2827,8 +2827,8 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
       if (my !== token) return;
       c.r.style.opacity = 1;
       requestAnimationFrame(function () { if (my === token) topimg.style.opacity = 0; });
-      playTop(c.r, my, function () { floorsw.classList.add("on"); cta.classList.add("on"); xscr.classList.add("on"); }, function () {   // the controls return as the plan comes back
-        mode = "top"; topCur = null; floorsw.classList.add("on"); cta.classList.add("on"); xscr.classList.add("on"); placeX();
+      playTop(c.r, my, function () { topBack = true; syncScr(); void cta.offsetWidth; floorsw.classList.add("on"); cta.classList.add("on"); xscr.classList.add("on"); }, function () {   // the controls return as the plan comes back
+        mode = "top"; topCur = null; topBack = false; floorsw.classList.add("on"); cta.classList.add("on"); xscr.classList.add("on"); placeX();
         requestAnimationFrame(function () { if (my === token) c.r.style.opacity = 0; });
       });
     });
