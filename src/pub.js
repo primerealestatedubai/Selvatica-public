@@ -8,7 +8,6 @@
     o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) close(); });
     ["wheel", "touchstart", "touchmove", "pointerdown"].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && o.classList.contains("on")) { close(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-    if (typeof XLAB !== "undefined" && typeof xEls !== "undefined") xEls.forEach(function (x) { if (x.r.ai === undefined && !(x.k === "main" && /^(Pool|Terrace)$/.test(x.r.t))) x.el.classList.add("nopic"); });   // top view buttons without a picture yet
   })();
 
   // ---- Lobby and F&B: a flight from the building into the area (one clip), "Back to Building" plays it backwards (a second clip) ----
@@ -189,6 +188,7 @@
 
     (function loop() {
       pub.classList.toggle("off", mode !== "hub" || !!pubFlying);
+      document.body.classList.toggle("pubRoof", /^(roof|spot|spotpl|top|toppl|topaz|toparea)$/.test(mode));   // the rooftop screens (see pub.css)
       requestAnimationFrame(loop);
     })();
   })();

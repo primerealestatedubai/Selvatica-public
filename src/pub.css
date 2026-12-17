@@ -1,17 +1,8 @@
 /* ---- Public page: the two glass boxes, the film pop-up, the plan cue ---- */
 /* the developer controls are not part of the public page */
-#ui, #req, #rbtns, #glass, #availSvg, #pccBtn, #pcc { display: none !important; }
-/* rooftop: Pool and Terrace on the corner view (no Gym), and one "Show top view" button; the top view keeps its level switch and "Back to Corner View" */
-#stage[data-scr="roof"] #cta { display: block !important; }
-/* on the corner view "Show top view" is the main action: a bigger button centred at the bottom ("Back to Corner View" on the top view stays bottom-left) */
-#stage[data-scr="roof"] #cta {
-  left: 50%; bottom: max(34px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 12px);
-  font-size: calc(21px * var(--ps)); font-weight: 600; letter-spacing: .02em;
-  padding: calc(18px * var(--ps)) calc(46px * var(--ps));
-}
-#stage[data-scr="roof"] #cta.on { transform: translate(-50%, 0); }
-#rlabs .rl:nth-child(3), #rsvg line:nth-of-type(3), #rsvg circle:nth-of-type(3) { display: none; }
-#xscr button.rl.nopic { cursor: default; }
+#ui, #glass, #availSvg, #pccBtn, #pcc { display: none !important; }
+/* the rooftop is the developer one (pub.js marks its screens with body.pubRoof): its labels, Explore Main / Upper Level, its back button place and Request Information */
+body:not(.pubRoof) #req { display: none !important; }
 
 /* the picture pop-up of an area */
 #pubPic { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 9, 15, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
@@ -160,8 +151,8 @@
   font: 400 13px/1.3 var(--font-body); letter-spacing: .02em; opacity: 0; pointer-events: none; transition: opacity .3s ease, transform .3s ease; }
 #pubToast.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* one place for the back button on every screen: top left */
-#stage #back { left: clamp(18px, 2.4vw, 56px) !important; right: auto !important; top: max(24px, env(safe-area-inset-top, 0px)) !important; bottom: auto !important; }
+/* one place for the back button on every screen but the rooftop: top left */
+body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; right: auto !important; top: max(24px, env(safe-area-inset-top, 0px)) !important; bottom: auto !important; }
 
 /* too narrow for the boxes beside the building (phones, portrait tablets): the building on top, the two boxes one under the other below it */
 #pub.stack { overflow-y: auto; -webkit-overflow-scrolling: touch; pointer-events: auto; padding: 44vh 12px 24px; box-sizing: border-box; }

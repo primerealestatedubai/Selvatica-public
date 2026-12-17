@@ -43,18 +43,14 @@ def main():
                'stage.addEventListener("click", function (e) {  // the rooftop is the way in\n    if (mode === "hub") return;')
 
     # the floor plan view is the developer one (plan, details box, virtual tour bar), without the Purchase Command Center (src/pub.css hides it)
-    # the area buttons (rooftop corner view, top view, social area) open the area's picture in a pop-up instead of the zoom
-    html = sub(html, 'el.addEventListener("click", function () { goSpot(r.go === "pool"); });',
-               'el.addEventListener("click", function () { if (mode === "roof") pubPop(r.go === "pool" ? "area_pool.webp" : "area_terrace.webp", r.t); });')
-    html = sub(html, 'el.addEventListener("click", function () { goTopArea(r); });',
-               'el.addEventListener("click", function () { var src = r.ai !== undefined ? TAREAS[r.ai] : k === "main" ? { "Pool": "area_pool.webp", "Terrace": "area_terrace.webp" }[r.t] : ""; if (mode === "top" && src) pubPop(src, r.t); });')
+    # the rooftop is the developer one (corner view: Pool / Terrace fly in; top view: Solarium / Pool / Fire Pit fly in)
+    # the Social Area buttons open the area's picture in a pop-up instead of the zoom
     html = sub(html, 'el.addEventListener("click", function () { goSocArea(li); });',
                'el.addEventListener("click", function () { if (mode === "social") pubPop(SAREAS[SLAB_AREA[li]], r.t.replace(/<br>/g, " ")); });')
 
     # clips the public page never plays are not fetched
-    html = sub(html, "var LOW = [v2, v3, v8, v6, vp]", "var LOW = [v2, v3, vsoc, vsocr]")
-    html = sub(html, "vload(v6); vload(v8); vload(vp);", "vload(v3);")
-    for vid, f in (("v6", "stage7.mp4"), ("v8", "stage14.mp4"), ("vp", "pool_flight.mp4"), ("vrt", "right.mp4"), ("vrtr", "right_r.mp4")):
+    html = sub(html, "var LOW = [v2, v3, v8, v6, vp]", "var LOW = [v2, v3, v8, v6, vp, vsoc, vsocr]")
+    for vid, f in (("vrt", "right.mp4"), ("vrtr", "right_r.mp4")):
         html = sub(html, '<video id="%s" class="vid" src="%s"' % (vid, f), '<video id="%s" class="vid"' % vid)
 
     # the side strips also mirror the Lobby / F&B flights of the public page (src/pub.js: pubFlySrc() names the clip showing, or null)
@@ -69,6 +65,7 @@ def main():
 
     # copy every file the page refers to
     names = sorted(set(re.findall(r"""["'(]([\w.-]+\.(?:mp4|webp|png|jpg|json))["')]""", html)))
+    names = [n for n in names if not n.startswith("_")]   # "_r.mp4" is the suffix the top view flights add in script, not a file
     missing = []
     for n in names:
         for d in (SRC, dev):
@@ -80,6 +77,15 @@ def main():
                 break
         else:
             missing.append(n)
+    # the top view flights build their file names in script (TCLIP: top_solarium.mp4 / top_solarium_r.mp4 ...): copy them too
+    m = re.search(r"TCLIP = \[([^\]]*)\]", html)
+    for n in (re.findall(r'"([\w-]+)"', m.group(1)) if m else []):
+        for f in (n + ".mp4", n + "_r.mp4"):
+            p, dst = os.path.join(dev, f), os.path.join(HERE, f)
+            if not os.path.isfile(p):
+                missing.append(f)
+            elif not os.path.isfile(dst) or os.path.getsize(dst) != os.path.getsize(p) or os.path.getmtime(dst) < os.path.getmtime(p):
+                shutil.copy2(p, dst)
     # the brochure pop-up builds its page paths in script (brochure/p01.webp ... p40.webp): copy the whole folder
     if 'id="bpop"' in html:
         bsrc, bdst = os.path.join(dev, "brochure"), os.path.join(HERE, "brochure")
