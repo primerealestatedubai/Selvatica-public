@@ -98,9 +98,14 @@
       var kh = Math.min((H - top - bot) / R.offsetHeight, (H - top - bot) / (L.offsetHeight + lg));
       var k = Math.min(1.25, kw, kh), stack = k < 0.6 || W / H < 1.05;
       pub.classList.toggle("stack", stack);
-      if (stack) { L.style.top = R.style.top = L.style.height = R.style.height = ""; return; }
-      pub.style.setProperty("--k", k.toFixed(4));
-      var lb = top + lg * k, rh = R.offsetHeight * k, lh = L.offsetHeight * k;
+      if (stack) { L.style.top = R.style.top = L.style.height = R.style.height = L.style.left = R.style.right = logo.style.left = ""; return; }
+      var kb = k * 0.85;                                  // the boxes are 15% smaller than the room allows, and sit close to the building
+      var cx = W / 2 + 0.029 * H, hw = 0.137 * H + Math.max(16, 0.03 * H);   // the tower on the picture: its middle sits a little right of the window's middle; hw: half its width plus the gap
+      kb = Math.min(kb, (cx - hw - M) / L.offsetWidth, (W - cx - hw - M) / R.offsetWidth);
+      var ll = Math.max(M, cx - hw - L.offsetWidth * kb), rr = Math.max(M, W - cx - hw - R.offsetWidth * kb);
+      pub.style.setProperty("--k", k.toFixed(4)); pub.style.setProperty("--kb", kb.toFixed(4));
+      L.style.left = ll.toFixed(1) + "px"; R.style.right = rr.toFixed(1) + "px"; logo.style.left = ll.toFixed(1) + "px";   // the logo stays above the left box
+      var lb = top + lg * k, rh = R.offsetHeight * kb, lh = L.offsetHeight * kb;
       var rt = Math.max(lb, top, (H - bot - rh + top) / 2 - 10), lt = rt;   // both boxes level, under the logo
       R.style.top = rt.toFixed(1) + "px"; L.style.top = lt.toFixed(1) + "px";
     }
