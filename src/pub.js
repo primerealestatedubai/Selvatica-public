@@ -67,16 +67,18 @@
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
       var L = gid("ppL"), R = gid("ppR"), logo = gid("pubLogo"), W = innerWidth, H = innerHeight, M = parseFloat(getComputedStyle(pub).getPropertyValue("--m")) || 36;
+      L.style.height = R.style.height = "";                 // the two boxes are the same size: both take the height of the taller one
+      if (!pub.classList.contains("stack")) { var bh = Math.max(L.offsetHeight, R.offsetHeight); L.style.height = R.style.height = bh + "px"; }
       var tw = 0.18 * H + 14;                             // half the width of the tower on the picture, plus a little air
       var kw = Math.min((W / 2 - tw - M) / L.offsetWidth, (W / 2 - tw - M) / R.offsetWidth);
       var top = 24, bot = Math.max(28, H * 0.06), lr = (logo.naturalHeight / (logo.naturalWidth || 1)) || 0.42, lg = 168 * lr + 26;   // lg: the logo and the gap under it, at scale 1
       var kh = Math.min((H - top - bot) / R.offsetHeight, (H - top - bot) / (L.offsetHeight + lg));
       var k = Math.min(1.25, kw, kh), stack = k < 0.6 || W / H < 1.05;
       pub.classList.toggle("stack", stack);
-      if (stack) { L.style.top = R.style.top = ""; return; }
+      if (stack) { L.style.top = R.style.top = L.style.height = R.style.height = ""; return; }
       pub.style.setProperty("--k", k.toFixed(4));
       var lb = top + lg * k, rh = R.offsetHeight * k, lh = L.offsetHeight * k;
-      var rt = Math.max(top, (H - bot - rh + top) / 2 - 10), lt = Math.max(lb, rt + rh - lh);   // the right box centred; the left box under the logo, its foot level with the right box
+      var rt = Math.max(lb, top, (H - bot - rh + top) / 2 - 10), lt = rt;   // both boxes level, under the logo
       R.style.top = rt.toFixed(1) + "px"; L.style.top = lt.toFixed(1) + "px";
     }
     addEventListener("resize", function () { requestAnimationFrame(function () { if (mode === "floor" && planGate) planCalc(); }); });   // the plan is placed again once the picture has its new size
@@ -137,7 +139,6 @@
     });
 
     gid("pubFilm").addEventListener("click", function () { film(true); });
-    gid("pubWatch").addEventListener("click", function () { film(true); });
     vbox.addEventListener("click", function (e) { if (e.target === vbox || (e.target.closest && e.target.closest(".x"))) film(false); });
     ["wheel", "touchstart", "touchmove", "keydown"].forEach(function (ev) { vbox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && vbox.classList.contains("on")) { film(false); e.stopImmediatePropagation(); e.preventDefault(); } }, true);

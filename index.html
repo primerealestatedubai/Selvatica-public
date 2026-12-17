@@ -867,7 +867,7 @@ button.rl:hover { filter: brightness(1.22); }
   -webkit-backdrop-filter: blur(20px) saturate(.8) brightness(.96); backdrop-filter: blur(20px) saturate(.8) brightness(.96);
   transform: scale(var(--k)); transition: transform .6s ease, opacity .45s ease; }
 #ppL { left: var(--m); width: 560px; padding: 24px 24px 24px; transform-origin: 0 0; }
-#ppR { right: var(--m); width: 552px; padding: 26px 26px 22px; transform-origin: 100% 0; }
+#ppR { right: var(--m); width: 560px; padding: 24px 24px 18px; transform-origin: 100% 0; }
 
 .pp-h { margin: 2px 0 16px 4px; font: 400 15px/1 var(--font-body); letter-spacing: .34em; text-transform: uppercase; color: #fff; }
 .pp-rule { height: 1px; margin: 20px 0 20px; background: rgba(255, 255, 255, .26); }
@@ -894,53 +894,71 @@ button.rl:hover { filter: brightness(1.22); }
 .cd.lf .a { font-size: 16px; letter-spacing: .14em; text-transform: uppercase; }
 .cd.idle { cursor: default; }
 
-/* the right box */
-.pr-t { margin: 0; text-align: center; font: 500 44px/1.05 var(--font-display); color: #fff; letter-spacing: .005em; }
-.pr-s { margin: 10px 0 18px; text-align: center; font: 400 13px/1 var(--font-body); letter-spacing: .32em; color: #fff; }
-.pr-s i { font-style: normal; margin: 0 .5em; opacity: .7; }
-.vt { position: relative; display: block; width: 100%; height: 184px; padding: 0; border: 1px solid rgba(255, 255, 255, .38); border-radius: 13px; overflow: hidden; cursor: pointer; background: rgba(20, 26, 34, .35); color: #fff; }
+/* the right box: the same size as the left one (fit() gives both the same height); film, four tiles, the request form, three contact buttons */
+#ppR { display: flex; flex-direction: column; }
+.vt { position: relative; flex: none; display: block; width: 100%; height: 196px; padding: 0; border: 1px solid rgba(255, 255, 255, .38); border-radius: 13px; overflow: hidden; cursor: pointer; background: rgba(20, 26, 34, .35); color: #fff;
+  box-shadow: 0 8px 22px rgba(var(--shade), .22); transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+.vt:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, .7); box-shadow: 0 14px 30px rgba(var(--shade), .34); }
 .vt iframe { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 16 / 9; height: auto; transform: translate(-50%, -50%) scale(1.2); border: 0; pointer-events: none; }   /* scaled up: the title strip and the YouTube mark are cut off */
-.vt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 14, 20, 0) 55%, rgba(10, 14, 20, .55) 100%); }
+.vt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 14, 20, 0) 60%, rgba(10, 14, 20, .35) 100%); }
 .vt .pl { position: absolute; left: 50%; top: 50%; z-index: 1; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff;
   background: rgba(20, 26, 34, .25); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: transform .3s ease, background .3s ease; }
 .vt .pl svg { width: 22px; height: 22px; margin-left: 4px; fill: #fff; }
 .vt:hover .pl { transform: scale(1.08); background: rgba(255, 255, 255, .18); }
-.vt .cap { position: absolute; left: 16px; bottom: 13px; z-index: 1; font: 500 13px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
 
-.fts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px 0 18px; }
-.ft { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0 6px; text-align: center; font: 400 11px/1.4 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: #fff; }
-.ft + .ft { border-left: 1px solid rgba(255, 255, 255, .3); }
-.ft svg, .pb svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+/* the four tiles under the film */
+.tls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 0; }
+.tl { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; height: 96px; padding: 8px 4px; border-radius: 13px; cursor: pointer; color: #fff;
+  border: 1px solid rgba(255, 255, 255, .26); background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .05)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 6px 16px rgba(var(--shade), .16);
+  font: 500 12.5px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; text-align: center; transition: transform .3s cubic-bezier(.2, .8, .2, 1), border-color .3s ease, background .3s ease, box-shadow .3s ease; }
+.tl svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.tl:hover, .tl:focus-visible { transform: translateY(-3px); border-color: rgba(255, 255, 255, .8); background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .09));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 3px rgba(255, 255, 255, .12), 0 14px 28px rgba(var(--shade), .3); outline: none; }
+.tl:hover svg { transform: scale(1.1); }
+.tl:active { transform: translateY(-1px) scale(.97); }
 
-.fbox { padding: 18px 24px 20px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .32); background: rgba(255, 255, 255, .05); }
-.fbox .pp-h { margin: 0 0 16px; text-align: center; font-size: 14px; letter-spacing: .26em; }
-.fm { display: grid; gap: 9px; }
-.fl { position: relative; display: flex; align-items: center; height: 38px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .42); background: rgba(255, 255, 255, .04); transition: border-color .2s ease, background .2s ease; }
+/* the request form, straight on the glass, its title between two lines */
+.fbox { margin: 18px 0 0; min-width: 0; }
+.fh { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; font: 400 14px/1 var(--font-body); letter-spacing: .26em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.fh::before, .fh::after { content: ""; flex: 1; height: 1px; background: rgba(255, 255, 255, .42); }
+.fm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fr2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.fl { position: relative; display: flex; align-items: center; height: 40px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, .42); background: rgba(255, 255, 255, .05); transition: border-color .2s ease, background .2s ease; }
+.fl:hover { border-color: rgba(255, 255, 255, .62); }
 .fl:focus-within { border-color: rgba(255, 255, 255, .85); background: rgba(255, 255, 255, .1); }
 .fl.bad { border-color: #f0a58c; }
 .fl > svg { flex: none; width: 20px; height: 20px; margin: 0 16px 0 18px; fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.fr2 .fl > svg { margin: 0 12px 0 14px; }
 .fl input, .fl select { flex: 1; min-width: 0; height: 100%; padding: 0 12px 0 0; border: 0; background: none; color: #fff; font: 400 14px/1 var(--font-body); letter-spacing: .02em; outline: none; }
 .fl input::placeholder { color: rgba(255, 255, 255, .9); }
 .fl select { -webkit-appearance: none; appearance: none; cursor: pointer; }
 .fl select:invalid { color: rgba(255, 255, 255, .9); }
 .fl option { color: #1b2430; }
-.fl .cc { flex: none; width: 58px; padding: 0; }
+.fl .cc { flex: none; width: 50px; padding: 0; }
 .fl .chev { position: absolute; right: 16px; top: 50%; width: 14px; height: 14px; margin-top: -7px; pointer-events: none; fill: none; stroke: #fff; stroke-width: 1.6; }
-.fm button { display: flex; align-items: center; justify-content: center; gap: 16px; height: 44px; margin-top: 10px; border: 0; border-radius: 24px; cursor: pointer;
-  background: linear-gradient(180deg, #f5ecdc, #e6d8c0); color: #2a241b; font: 500 15px/1 var(--font-body); letter-spacing: .24em; box-shadow: 0 8px 20px rgba(var(--shade), .2); transition: filter .2s ease, transform .2s ease; }
-.fm button:hover { filter: brightness(1.05); transform: translateY(-1px); }
-.fm button .arw { width: 18px; height: 18px; }
+.fm button { display: flex; align-items: center; justify-content: center; gap: 16px; height: 46px; margin-top: 8px; border: 0; border-radius: 24px; cursor: pointer;
+  background: linear-gradient(180deg, #f5ecdc, #e6d8c0); color: #2a241b; font: 500 15px/1 var(--font-body); letter-spacing: .24em; box-shadow: 0 8px 20px rgba(var(--shade), .2); transition: filter .2s ease, transform .2s ease, box-shadow .2s ease; }
+.fm button:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 0 0 3px rgba(255, 255, 255, .18), 0 12px 26px rgba(var(--shade), .28); }
+.fm button .arw { width: 18px; height: 18px; transition: transform .25s ease; }
+.fm button:hover .arw { transform: translateX(4px); }
 .fm-ok { display: none; padding: 26px 8px 22px; text-align: center; font: 400 14px/1.5 var(--font-body); color: #fff; }
 .fm-ok b { display: block; margin-bottom: 6px; font: 500 28px/1.2 var(--font-display); }
 .sent .fm { display: none; }
 .sent .fm-ok { display: block; }
 
-.pbs { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 20px; }
-.pb { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 4px 6px; border: 0; background: none; color: #fff; cursor: pointer;
-  font: 500 13px/1.25 var(--font-body); letter-spacing: .16em; text-transform: uppercase; transition: opacity .2s ease, transform .2s ease; }
-.pb + .pb { border-left: 1px solid rgba(255, 255, 255, .3); }
-.pb svg { width: 32px; height: 32px; }
-.pb:hover { transform: translateY(-2px); }
+/* WhatsApp, Schedule a Visit, Request a Call: on hover a soft frame opens around the button and the icon lifts */
+.cts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .3); }
+.ct { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 10px 6px 8px; border: 0; background: none; color: #fff; cursor: pointer;
+  font: 500 12.5px/1.2 var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.ct + .ct::after { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 1px; background: rgba(255, 255, 255, .3); }
+.ct::before { content: ""; position: absolute; inset: 0 8px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .75); background: rgba(255, 255, 255, .1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 10px 24px rgba(var(--shade), .25); opacity: 0; transform: scale(.86); transition: opacity .3s ease, transform .35s cubic-bezier(.2, .9, .25, 1.3); }
+.ct svg { position: relative; width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s cubic-bezier(.2, .9, .25, 1.3); }
+.ct span { position: relative; }
+.ct:hover::before, .ct:focus-visible::before { opacity: 1; transform: none; }
+.ct:hover svg, .ct:focus-visible svg { transform: translateY(-2px) scale(1.12); }
+.ct:focus-visible { outline: none; }
+.ct:active::before { transform: scale(.96); }
 
 /* the film pop-up */
 #pubVid { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 9, 15, .84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
@@ -982,7 +1000,6 @@ button.rl:hover { filter: brightness(1.22); }
 #pub.stack.off { pointer-events: none; }
 #pub.stack #pubLogo { width: 160px; }
 #pub.stack .pp { position: relative; left: auto; right: auto; top: auto !important; width: 100%; max-width: 560px; margin: 0 auto 14px; padding: 18px 14px; transform: none; }
-#pub.stack .pr-t { font-size: 34px; }
 #pub.stack .cd { height: 112px; }
 #pub.stack .cd.lf { height: 96px; }
 #pub.stack .cd .a { font-size: 14px; }
@@ -991,11 +1008,14 @@ button.rl:hover { filter: brightness(1.22); }
 #pub.stack .cd .tx { left: 11px; right: 34px; }
 #pub.stack .cd .arw { right: 9px; }
 #pub.stack .cd.lf .tx svg { width: 20px; height: 20px; }
-#pub.stack .fbox { padding: 16px 12px; }
+#pub.stack .fh { font-size: 11px; letter-spacing: .14em; gap: 10px; }
+#pub.stack .fr2 { grid-template-columns: minmax(0, 1fr); }
 #pub.stack .fl > svg { margin: 0 10px 0 12px; }
-#pub.stack .pr-s { letter-spacing: .18em; font-size: 11px; }
-#pub.stack .ft { font-size: 9.5px; letter-spacing: .04em; }
-#pub.stack .pb { font-size: 11px; letter-spacing: .08em; }
+#pub.stack .tls { gap: 6px; }
+#pub.stack .tl { height: 82px; font-size: 10px; letter-spacing: .04em; }
+#pub.stack .tl svg { width: 24px; height: 24px; }
+#pub.stack .ct { font-size: 10px; letter-spacing: .04em; }
+#pub.stack .cts { margin-top: 16px; }
 #pub.stack .vt { height: auto; aspect-ratio: 16 / 9; }
 
 /* ---- Intro (under 5 s): the clip starts close on the tower at dusk and pulls back while light runs up it into daylight; the Selvática logo shows over its first dark second; then the boxes glide in ---- */
@@ -1156,30 +1176,30 @@ button.rl:hover { filter: brightness(1.22); }
   </aside>
 
   <aside class="pp" id="ppR" aria-label="Discover your residence">
-    <h2 class="pr-t">Discover your residence</h2>
-    <p class="pr-s">EXPLORE<i>·</i>WATCH<i>·</i>DOWNLOAD<i>·</i>INQUIRE</p>
-    <button type="button" class="vt" id="pubFilm" aria-label="Play the project video"><span class="pl"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></span><span class="cap">Project Video</span></button>
-    <div class="fts">
-      <div class="ft"><svg viewBox="0 0 24 24"><path d="M3 21h18M6 21V8h5v13M11 21V4h7v17M8 11h1M8 14h1M8 17h1M13.5 7h2M13.5 10h2M13.5 13h2M13.5 16h2"/></svg>Oceanfront<br>Residences</div>
-      <div class="ft"><svg viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15Z"/><path d="M5 19l8-8"/></svg>Resort-Style<br>Amenities</div>
-      <div class="ft"><svg viewBox="0 0 24 24"><path d="M12 19c-2.5-1.5-4-4-4-7 0-2.5 1.5-5 4-7 2.5 2 4 4.5 4 7 0 3-1.5 5.5-4 7Z"/><path d="M12 19c-4 0-7.5-2.5-9-6 2 0 4 .5 5.3 1.6M12 19c4 0 7.5-2.5 9-6-2 0-4 .5-5.3 1.6"/></svg>Wellness<br>&amp; Lifestyle</div>
-      <div class="ft"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg>Prime<br>Location</div>
+    <button type="button" class="vt" id="pubFilm" aria-label="Play the project video"><span class="pl"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></span></button>
+    <div class="tls">
+      <button type="button" class="tl" id="pubBro"><svg viewBox="0 0 24 24"><path d="M12 6.6C10 5 7 4.5 3.5 5v13.2c3.5-.5 6.5 0 8.5 1.6 2-1.6 5-2.1 8.5-1.6V5C17 4.5 14 5 12 6.6Z"/><path d="M12 6.6v13.2"/></svg><span>Brochure</span></button>
+      <button type="button" class="tl" id="pubLoc"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg><span>Location</span></button>
+      <button type="button" class="tl" id="pubPay"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Payment<br>Plan</span></button>
+      <button type="button" class="tl" id="pubTour"><svg viewBox="0 0 24 24"><path d="M12 2.8l8.5 4.7v9L12 21.2l-8.5-4.7v-9Z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9.2"/></svg><span>Virtual<br>Tour</span></button>
     </div>
     <section class="fbox" id="pubFormBox">
-      <h2 class="pp-h">Request a Private Presentation</h2>
+      <h2 class="fh">Request a Private Presentation</h2>
       <form class="fm" id="pubForm" novalidate>
         <label class="fl"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg><input type="text" name="name" placeholder="Full Name" autocomplete="name" required></label>
-        <label class="fl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg><input type="email" name="email" placeholder="Email Address" autocomplete="email" required></label>
-        <label class="fl"><svg viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a1.6 1.6 0 0 1-1.7 1.6C10.6 20 4 13.4 3.4 5.2A1.6 1.6 0 0 1 5 3.5Z"/></svg><select class="cc" name="cc" aria-label="Country code"><option value="+507" selected>+507</option><option value="+1">+1</option><option value="+44">+44</option><option value="+34">+34</option><option value="+57">+57</option><option value="+52">+52</option><option value="+971">+971</option></select><input type="tel" name="phone" placeholder="Phone Number" autocomplete="tel-national" required></label>
+        <div class="fr2">
+          <label class="fl"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg><input type="email" name="email" placeholder="Email Address" autocomplete="email" required></label>
+          <label class="fl"><svg viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a1.6 1.6 0 0 1-1.7 1.6C10.6 20 4 13.4 3.4 5.2A1.6 1.6 0 0 1 5 3.5Z"/></svg><select class="cc" name="cc" aria-label="Country code"><option value="+507" selected>+507</option><option value="+1">+1</option><option value="+44">+44</option><option value="+34">+34</option><option value="+57">+57</option><option value="+52">+52</option><option value="+971">+971</option></select><input type="tel" name="phone" placeholder="Phone Number" autocomplete="tel-national" required></label>
+        </div>
         <label class="fl"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><select name="res" required aria-label="Residence of interest"><option value="" disabled selected hidden>Residence of Interest</option><option>60 m² · 1 Bedroom</option><option>80 m² · 2 Bedrooms</option><option>110 m² · 2 Bedrooms</option><option>220 m² · 3 Bedrooms</option></select><svg class="chev" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4"/></svg></label>
         <button type="submit">REQUEST INFORMATION<svg class="arw" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       </form>
       <div class="fm-ok" aria-live="polite"><b>Thank you</b>Our team will contact you shortly to arrange your private presentation.</div>
     </section>
-    <div class="pbs">
-      <button type="button" class="pb" id="pubBro"><svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8Z"/><path d="M14 3v5h5M8.5 12.5h7M8.5 15.5h7M8.5 18h4"/></svg>Download<br>Brochure</button>
-      <button type="button" class="pb" id="pubWatch"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8v8l6.5-4Z"/></svg>Watch<br>Video</button>
-      <button type="button" class="pb" id="pubTour"><svg viewBox="0 0 24 24"><path d="M12 2.8l8.5 4.7v9L12 21.2l-8.5-4.7v-9Z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9.2"/></svg>Virtual<br>Tour</button>
+    <div class="cts">
+      <button type="button" class="ct" id="pubWa"><svg viewBox="0 0 24 24"><path d="M3.6 20.4l1.3-4.3a8.6 8.6 0 1 1 3.2 3.1Z"/><path d="M9 8.4c.2-.5.5-.7.9-.7h.4c.2 0 .4.1.5.4l.7 1.6c.1.3 0 .5-.1.7l-.5.6c-.1.2-.1.4 0 .6.6 1 1.5 1.9 2.6 2.5.2.1.4.1.6-.1l.6-.6c.2-.2.4-.2.7-.1l1.6.7c.3.1.4.3.4.6v.4c0 .4-.2.8-.6 1-.6.3-1.4.4-2.3.1-2.6-.9-4.6-2.9-5.4-5.5-.3-.9-.2-1.7.1-2.2Z"/></svg><span>WhatsApp</span></button>
+      <button type="button" class="ct" id="pubVisit"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Schedule a Visit</span></button>
+      <button type="button" class="ct" id="pubCall"><svg viewBox="0 0 24 24"><path d="M5 3.5h3.5l1.8 4.6-2.3 1.4a11 11 0 0 0 6.5 6.5l1.4-2.3 4.6 1.8V19a1.6 1.6 0 0 1-1.7 1.6C10.6 20 4 13.4 3.4 5.2A1.6 1.6 0 0 1 5 3.5Z"/></svg><span>Request a Call</span></button>
     </div>
   </aside>
 </div>
@@ -3309,16 +3329,18 @@ button.rl:hover { filter: brightness(1.22); }
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
       var L = gid("ppL"), R = gid("ppR"), logo = gid("pubLogo"), W = innerWidth, H = innerHeight, M = parseFloat(getComputedStyle(pub).getPropertyValue("--m")) || 36;
+      L.style.height = R.style.height = "";                 // the two boxes are the same size: both take the height of the taller one
+      if (!pub.classList.contains("stack")) { var bh = Math.max(L.offsetHeight, R.offsetHeight); L.style.height = R.style.height = bh + "px"; }
       var tw = 0.18 * H + 14;                             // half the width of the tower on the picture, plus a little air
       var kw = Math.min((W / 2 - tw - M) / L.offsetWidth, (W / 2 - tw - M) / R.offsetWidth);
       var top = 24, bot = Math.max(28, H * 0.06), lr = (logo.naturalHeight / (logo.naturalWidth || 1)) || 0.42, lg = 168 * lr + 26;   // lg: the logo and the gap under it, at scale 1
       var kh = Math.min((H - top - bot) / R.offsetHeight, (H - top - bot) / (L.offsetHeight + lg));
       var k = Math.min(1.25, kw, kh), stack = k < 0.6 || W / H < 1.05;
       pub.classList.toggle("stack", stack);
-      if (stack) { L.style.top = R.style.top = ""; return; }
+      if (stack) { L.style.top = R.style.top = L.style.height = R.style.height = ""; return; }
       pub.style.setProperty("--k", k.toFixed(4));
       var lb = top + lg * k, rh = R.offsetHeight * k, lh = L.offsetHeight * k;
-      var rt = Math.max(top, (H - bot - rh + top) / 2 - 10), lt = Math.max(lb, rt + rh - lh);   // the right box centred; the left box under the logo, its foot level with the right box
+      var rt = Math.max(lb, top, (H - bot - rh + top) / 2 - 10), lt = rt;   // both boxes level, under the logo
       R.style.top = rt.toFixed(1) + "px"; L.style.top = lt.toFixed(1) + "px";
     }
     addEventListener("resize", function () { requestAnimationFrame(function () { if (mode === "floor" && planGate) planCalc(); }); });   // the plan is placed again once the picture has its new size
@@ -3379,7 +3401,6 @@ button.rl:hover { filter: brightness(1.22); }
     });
 
     gid("pubFilm").addEventListener("click", function () { film(true); });
-    gid("pubWatch").addEventListener("click", function () { film(true); });
     vbox.addEventListener("click", function (e) { if (e.target === vbox || (e.target.closest && e.target.closest(".x"))) film(false); });
     ["wheel", "touchstart", "touchmove", "keydown"].forEach(function (ev) { vbox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && vbox.classList.contains("on")) { film(false); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
