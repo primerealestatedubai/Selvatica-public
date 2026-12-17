@@ -625,6 +625,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #stage.intro #filters { transition-delay: .18s, .18s, 0s; }
 @media (min-aspect-ratio: 1/1) { #ui:not(.hide) ~ #req { opacity: 1; pointer-events: auto; left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); bottom: auto; } }   /* Request Information is no longer in the menu box: the front screen shows it at the top right, like every other screen */
 /* ---- end left panel ---- */
+#ui:not(.hide) ~ #req { opacity: 0 !important; pointer-events: none !important; }   /* the front screen (whole building) has no Request Information button */
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
 @media (max-aspect-ratio: 1/1) { #stage[data-scr="tour"] #back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); } }
 
@@ -2845,7 +2846,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   ];
   var slabs = gid("slabs"), ssvg = gid("ssvg"), sscr = gid("sscr"), sEls = [];
   SLAB.forEach(function (r, li) {
-    var el = document.createElement("button"); el.type = "button"; el.className = "rl" + (r.two ? " two" : ""); el.addEventListener("click", function () { if (mode === "social") pubPop(SAREAS[SLAB_AREA[li]], r.t.replace(/<br>/g, " ")); });
+    var el = document.createElement("button"); el.type = "button"; el.className = "rl" + (r.two ? " two" : ""); el.addEventListener("click", function () { goSocArea(li); }); el.addEventListener("pointerenter", function () { if (VS[li]) vload(VS[li].f); });
     el.innerHTML = r.ic + "<span>" + r.t + "</span>"; slabs.appendChild(el); sEls.push(el);
   });
   function placeSoc() {
@@ -2857,12 +2858,41 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
       lines += '<line x1="' + sx + '" y1="' + sy + '" x2="' + dx + '" y2="' + dy + '"/><circle cx="' + dx + '" cy="' + dy + '" r="' + (5 * Math.max(.7, ps)) + '"/>';
     });
     ssvg.innerHTML = lines;
-    if ((mode === "socarea" || mode === "socaz") && socCur >= 0) { vsoc.style.transition = "none"; vsoc.style.transform = socTf(socCur); }   // a resized window keeps the zoom on its spot
+    if ((mode === "socarea" || mode === "socaz") && socCur >= 0) { if (VS[socCur]) fitSF(); else { vsoc.style.transition = "none"; vsoc.style.transform = socTf(socCur); } }   // a resized window keeps the zoom on its spot
   }
 
   // Social Area: a label digitally zooms the terrace in toward its spot (SOC_K x, the spot moves to the middle), then the area's picture dissolves in
   var SAREAS = ["soc_pool.webp", "soc_play.webp", "soc_bbq.webp", "soc_pickle.webp", "soc_relax.webp"], socCache = {}, socCur = -1, SOC_K = 1.8;   // same order as SLAB: pool, playground, BBQ, pickleball, relaxation
   var SLAB_AREA = [4, 3, 2, 1, 0];                    // SLAB order is Relaxation, Pickleball, BBQ, Playground, Pool; SAREAS is the other way round
+  // a label plays a short flight from the terrace into its area (socf_*.mp4, 3 s); the flight ends on the area's picture, which then stays on screen.
+  // Back plays it backwards (socf_*_r.mp4). A label with no flight yet (null) keeps the digital zoom.
+  var SCLIP = ["socf_relax", "socf_pickle", "socf_bbq", "socf_play", "socf_pool"], RATE_SF = 1, VSV = [];   // SLAB order
+  var VS = SCLIP.map(function (n) {
+    if (!n) return null;
+    function mk(f) { var v = document.createElement("video"); v.className = "vid"; v.muted = true; v.playsInline = true; v.preload = "none"; v.setAttribute("aria-hidden", "true"); v.src = f; socimg.parentNode.insertBefore(v, socimg); VSV.push(v); return v; }
+    return { f: mk(n + ".mp4"), r: mk(n + "_r.mp4") };
+  });
+  function fitSF() { VSV.forEach(function (v) { ["left", "top", "width", "height", "webkitMaskImage", "maskImage"].forEach(function (k) { v.style[k] = socimg.style[k]; }); }); }
+  function sfVis() {                                   // the flight on screen, if any (for the side strips)
+    var i, c;
+    for (i = 0; i < VS.length; i++) { c = VS[i]; if (c && +c.r.style.opacity > 0) return c.r; }
+    for (i = 0; i < VS.length; i++) { c = VS[i]; if (c && +c.f.style.opacity > 0) return c.f; }
+    return null;
+  }
+  function sfHide() { VSV.forEach(function (v) { v.pause(); v.style.opacity = 0; }); }
+  function playSF(v, my, done) {                       // play v from the start; done() at its last frame
+    v.pause(); fitSF();
+    vload(v).then(function () { return seekTo(v, 0); }).then(function () {
+      if (my !== token) return;
+      v.playbackRate = RATE_SF; v.style.opacity = 1; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+      (function loop() {
+        if (my !== token) return;
+        var d = v.duration || 3.04;
+        if (v.currentTime < d - 0.05 && !v.ended) { requestAnimationFrame(loop); return; }
+        v.pause(); done();
+      })();
+    });
+  }
   function socPre(i) {
     if (i === undefined) { SAREAS.forEach(function (_, k) { socPre(k); }); return; }
     if (!socCache[i]) { var im = new Image(); im.src = SAREAS[i]; socCache[i] = im; }
@@ -2876,6 +2906,17 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   }
   function goSocArea(l) {
     if (mode !== "social") return;
+    var c = VS[l];
+    if (c) {
+      mode = "socaz"; socCur = l; var my0 = ++token, a0 = SLAB_AREA[l]; backBtn.classList.remove("on");
+      socPre(a0); socimg.src = SAREAS[a0]; socimg.style.transition = "none"; socimg.style.transform = ""; socimg.style.opacity = 0;
+      playSF(c.f, my0, function () {
+        socimg.style.opacity = 1;                      // the flight ends on this very picture; the clip stays underneath on its last frame
+        mode = "socarea"; backBtn.textContent = "← Back to Social Area"; backBtn.classList.add("on");
+        vload(c.r);
+      });
+      return;
+    }
     mode = "socaz"; socCur = l; var my = ++token, a = SLAB_AREA[l]; backBtn.classList.remove("on");
     socPre(a); socimg.src = SAREAS[a];
     vsoc.style.transition = "transform 1.2s cubic-bezier(.5, 0, .2, 1)"; vsoc.style.transform = socTf(l);
@@ -2891,6 +2932,21 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   }
   function backSocArea() {
     if (mode !== "socarea") return;
+    var c = socCur >= 0 ? VS[socCur] : null;
+    if (c) {
+      mode = "socaz"; var my0 = ++token; backBtn.classList.remove("on");
+      c.r.pause(); fitSF();
+      vload(c.r).then(function () { return seekTo(c.r, 0); }).then(function () {
+        if (my0 !== token) return;
+        c.r.style.opacity = 1;
+        requestAnimationFrame(function () { if (my0 === token) { socimg.style.transition = "none"; socimg.style.opacity = 0; c.f.style.opacity = 0; } });
+        playSF(c.r, my0, function () {
+          socCur = -1; mode = "social"; backBtn.textContent = "← Back to Building"; backBtn.classList.add("on");
+          requestAnimationFrame(function () { if (my0 === token) c.r.style.opacity = 0; });
+        });
+      });
+      return;
+    }
     mode = "socaz"; var my = ++token; backBtn.classList.remove("on");
     socimg.style.transition = "opacity .8s ease, transform 1s cubic-bezier(.4, 0, .2, 1)"; socimg.style.opacity = 0; socimg.style.transform = "scale(1.07)";
     vsoc.style.transition = "transform 1.2s cubic-bezier(.4, 0, .2, 1)"; vsoc.style.transform = "translate(0px, 0px) scale(1)";
@@ -2971,7 +3027,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
         var d = vsoc.duration || 7.2, t = vsoc.currentTime;
         setScale(Math.min(1, t / d)); dirty = true;
         if (t < d - 0.05 && !vsoc.ended) { requestAnimationFrame(loop); return; }
-        vsoc.pause(); mode = "social"; placeSoc(); backBtn.classList.add("on"); vload(vsocr); socPre();
+        vsoc.pause(); mode = "social"; placeSoc(); backBtn.classList.add("on"); vload(vsocr); socPre(); VS.reduce(function (p, c) { return c ? p.then(function () { return vload(c.f); }) : p; }, Promise.resolve());
       })();
     });
   }
@@ -3426,7 +3482,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     var w = stage.clientWidth, h = stage.clientHeight, W = IMG_W * S;
     if (OX <= 0.5) { sideL.style.display = sideR.style.display = "none"; return; }
     sideL.style.display = sideR.style.display = "block";
-    var srcEl = atTop ? tower : (typeof pubFlySrc === "function" && pubFlySrc()) || (+vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vlobr.style.opacity > 0 ? vlobr : +vlob.style.opacity > 0 ? vlob : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
+    var srcEl = atTop ? tower : (typeof pubFlySrc === "function" && pubFlySrc()) || (sfVis() ? sfVis() : +vrtr.style.opacity > 0 ? vrtr : +vrt.style.opacity > 0 ? vrt : +vlobr.style.opacity > 0 ? vlobr : +vlob.style.opacity > 0 ? vlob : +vsocr.style.opacity > 0 ? vsocr : +vsoc.style.opacity > 0 ? vsoc : +vp.style.opacity > 0 ? vp : +v8.style.opacity > 0 ? v8 : +v6.style.opacity > 0 ? v6 : wActive() ? wActive() : +v7.style.opacity > 0 ? v7 : mode === "floor" || +v5.style.opacity > 0 ? v5 : mode === "toppl" || mode === "top" ? (+v3.style.opacity > 0 ? v3 : tower) : (T >= D1 ? v2 : v1));
     var src = frameFor(srcEl) || tower, plain = (srcEl === v5 && v5.currentTime > PLAIN_AT) || (srcEl === v7 && v7.currentTime * FC[20].K > FC[20].PLAIN) || (WA.indexOf(srcEl) >= 0 && edgePlain(src));   // the plan: its sides continue the plain background (mirroring would repeat the plan's own walls)
     var dpr = Math.min(window.devicePixelRatio || 1, 2), pad = 40, FP = 100, sw = Math.ceil(OX) + pad + FP + 3;   // strips reach past the window edge and under the picture's faded edge
     [[sideL, -pad, OX + pad, OX + pad], [sideR, OX + W - FP - 3, W + FP + 3, FP + 3 - W]].forEach(function (a) {
@@ -3449,7 +3505,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 
   function tick() {
     if (availOn && (mode !== "hub" || !atTop)) availSet(false);   // leaving the building view (the rooftop, a unit's plan) always leaves this view too
-    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr].concat(WA).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
+    if (OX > 0.5 && mode !== "hub") [v1, v2, v3, v5, v6, v7, v8, vp, vsoc, vsocr, vlob, vlobr, vrt, vrtr].concat(WA).concat(VSV || []).forEach(function (v) { if (+v.style.opacity > 0) frameFor(v); });   // keep each visible clip's last good frame ready, so the strips never appear empty
     if (dirty) { drawSides(); dirty = false; }
     syncScr();
     requestAnimationFrame(tick);
@@ -3903,9 +3959,9 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   function p2(n) { return (n < 10 ? "0" : "") + n; }
   function usd(v) { return '<b class="f">$' + fmt(v) + '</b><b class="k">$' + (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : Math.round(v / 1000) + "K") + "</b>"; }   // the full price, or a short one when the columns are narrow
 
-  // every residence: levels 7 to 32 have 9 units, 33 to 35 six penthouses each (252 in all)
+  // every residence: levels 7 to 32 have 9 units, 33 and 34 six penthouses each (246 in all; level 35 is not listed)
   var U = [], BY = {}, LEVELS = [];
-  for (var n = 35; n >= 7; n--) LEVELS.push(n);
+  for (var n = 34; n >= 7; n--) LEVELS.push(n);
   function add(u) { U.push(u); BY[u.n + "-" + u.id] = u; }
   LEVELS.forEach(function (n) {
     var id, k, L;
@@ -4023,7 +4079,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     if (!sel) return;
     var n = sel.n, c = sel.id, i, u;
     for (i = 0; i < 40; i++) {
-      if (dc) { c += dc; if (c < 1 || c > 9) return; } else { n += dn; if (n < 7 || n > 35) return; }
+      if (dc) { c += dc; if (c < 1 || c > 9) return; } else { n += dn; if (n < 7 || n > 34) return; }
       u = BY[n + "-" + c] || (n === 35 && c && BY["34-" + c] && BY["34-" + c].dup ? BY["34-" + c] : null);
       if (u && u !== sel) { pick(u, true); return; }
     }

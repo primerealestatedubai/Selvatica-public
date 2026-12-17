@@ -44,9 +44,7 @@ def main():
 
     # the floor plan view is the developer one (plan, details box, virtual tour bar), without the Purchase Command Center (src/pub.css hides it)
     # the rooftop is the developer one (corner view: Pool / Terrace fly in; top view: Solarium / Pool / Fire Pit fly in)
-    # the Social Area buttons open the area's picture in a pop-up instead of the zoom
-    html = sub(html, 'el.addEventListener("click", function () { goSocArea(li); });',
-               'el.addEventListener("click", function () { if (mode === "social") pubPop(SAREAS[SLAB_AREA[li]], r.t.replace(/<br>/g, " ")); });')
+    # the Social Area is the developer one too: each label flies into its area (socf_*.mp4) and Back flies out (socf_*_r.mp4)
 
     # clips the public page never plays are not fetched
     html = sub(html, "var LOW = [v2, v3, v8, v6, vp]", "var LOW = [v2, v3, v8, v6, vp, vsoc, vsocr]")
@@ -77,9 +75,13 @@ def main():
                 break
         else:
             missing.append(n)
-    # the top view flights build their file names in script (TCLIP: top_solarium.mp4 / top_solarium_r.mp4 ...): copy them too
-    m = re.search(r"TCLIP = \[([^\]]*)\]", html)
-    for n in (re.findall(r'"([\w-]+)"', m.group(1)) if m else []):
+    # the top view and Social Area flights build their file names in script (TCLIP: top_solarium.mp4 / top_solarium_r.mp4 ...,
+    # SCLIP: socf_relax.mp4 / socf_relax_r.mp4 ...): copy them too
+    clips = []
+    for key in ("TCLIP", "SCLIP"):
+        m = re.search(key + r" = \[([^\]]*)\]", html)
+        clips += re.findall(r'"([\w-]+)"', m.group(1)) if m else []
+    for n in clips:
         for f in (n + ".mp4", n + "_r.mp4"):
             p, dst = os.path.join(dev, f), os.path.join(HERE, f)
             if not os.path.isfile(p):
