@@ -16,7 +16,7 @@
   //      The same system as Rooftop and Amenities: the clip plays in the building's place on the page, its first frame is the building picture,
   //      the side strips mirror each frame (drawSides asks pubFlySrc() which clip is showing), and the picture eases from the full tower height
   //      to the full window width as the clip plays (setScale), so nothing jumps when the flight starts or ends.
-  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" }, fb: { f: "fb.mp4", r: "fb_r.mp4", t: "F&B Outlets" } };
+  var PUBFLY = { lobby: { f: "lobby.mp4", r: "lobby_r.mp4", t: "Lobby" }, fb: { f: "fb.mp4", r: "fb_r.mp4", t: "F&B Outlets", rate: 1.5 } };   // rate: playback speed both ways (F&B 1.5 = about 2.7 s)
   var pubFlying = null, pubFlyEnd = false, pubFlyV = null;
   var flyBox = gid("pubFly"), flyBack = gid("pubFlyBack");
   Object.keys(PUBFLY).forEach(function (k) {             // one video element per clip (vload keeps its state per element), in the stage beside the other flights
@@ -46,7 +46,7 @@
     c.vf.pause(); c.vr.style.opacity = 0; flyPlace();
     vload(c.vf).then(function () { return seekTo(c.vf, 0); }).then(function () {
       if (my !== token) return;
-      pubFlyV = c.vf; c.vf.playbackRate = 1; c.vf.style.opacity = 1; var pr = c.vf.play(); if (pr && pr.catch) pr.catch(function () {});
+      pubFlyV = c.vf; c.vf.playbackRate = c.rate || 1; c.vf.style.opacity = 1; var pr = c.vf.play(); if (pr && pr.catch) pr.catch(function () {});
       vload(c.vr);
       (function loop() {
         if (my !== token) return;
@@ -66,7 +66,7 @@
     c.vr.pause();
     vload(c.vr).then(function () { return seekTo(c.vr, 0); }).then(function () {
       if (my !== token) return;
-      pubFlyV = c.vr; c.vr.playbackRate = 1; c.vr.style.opacity = 1; c.vf.style.opacity = 0; var pr = c.vr.play(); if (pr && pr.catch) pr.catch(function () {});
+      pubFlyV = c.vr; c.vr.playbackRate = c.rate || 1; c.vr.style.opacity = 1; c.vf.style.opacity = 0; var pr = c.vr.play(); if (pr && pr.catch) pr.catch(function () {});
       (function loop() {
         if (my !== token) return;
         var d = c.vr.duration || 4, t = c.vr.currentTime;
