@@ -106,7 +106,7 @@
       pub.style.setProperty("--k", k.toFixed(4)); pub.style.setProperty("--kb", kb.toFixed(4));
       L.style.left = ll.toFixed(1) + "px"; R.style.right = rr.toFixed(1) + "px";   // the logo stays at the far left (CSS)
       var lb = top + lg * k, rh = R.offsetHeight * kb, lh = L.offsetHeight * kb;
-      var rt = Math.max(lb, top, H * 0.866 - Math.max(rh, lh)), lt = rt;   // both boxes level, under the logo; their bottom edge at 86.6% of the window height
+      var rt = Math.max(lb, top, H * 0.83 - Math.max(rh, lh)), lt = rt;   // both boxes level, under the logo; their bottom edge at 83% of the window height
       R.style.top = rt.toFixed(1) + "px"; L.style.top = lt.toFixed(1) + "px";
     }
     addEventListener("resize", function () { requestAnimationFrame(function () { if (mode === "floor" && planGate) planCalc(); }); });   // the plan is placed again once the picture has its new size
