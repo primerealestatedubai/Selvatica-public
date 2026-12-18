@@ -166,11 +166,17 @@
     (function () {
       var o = gid("pubMap"), sc = o.querySelector(".mscroll"), sv = o.querySelector(".mp.sv");
       sv.insertAdjacentHTML("afterbegin", '<span class="ring"></span><span class="ring"></span>');
+      var svp = sv.querySelector(".pill"), fsv = function (on) { o.classList.toggle("fsv", on); };   // hover on Selvática: the spotlight (CSS .fsv)
+      svp.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") fsv(true); });
+      svp.addEventListener("pointerleave", function (e) { if (e.pointerType !== "touch") fsv(false); });
+      var svT = "";
+      svp.addEventListener("pointerdown", function (e) { svT = e.pointerType; });
+      svp.addEventListener("click", function () { if (svT === "touch") fsv(!o.classList.contains("fsv")); });   // touch screens: a tap turns it on and off
       function open() {
         o.classList.add("on"); o.setAttribute("aria-hidden", "false");
         if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = sv.offsetLeft - sc.clientWidth / 2;   // narrow screens: start on Selvática
       }
-      function close() { o.classList.remove("on"); o.setAttribute("aria-hidden", "true"); }
+      function close() { o.classList.remove("on", "fsv"); o.setAttribute("aria-hidden", "true"); }
       gid("pubLoc").addEventListener("click", open);
       o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) close(); });
       ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); }); });
