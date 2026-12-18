@@ -39,6 +39,12 @@ def main():
 
     # no hover on the building, and a click on it does nothing (the boxes are the way in)
     html = sub(html, "function onPoint(e) {", "function onPoint(e) { return;")
+    # the public page names a walkthrough residence by its size, not its unit number ("80 m² Residence", not "Residence 1805"):
+    # the size is the unit's total area rounded to 10 m², the same as the hub cards (81 m² → 80, 110 m² → 110)
+    html = sub(html, 'var planLeaving = false, curRoom = "", planNum = 0;', 'var planLeaving = false, curRoom = "", planNum = 0, planLbl = "Residence";')
+    html = sub(html, 'gid("pName").textContent = gid("pbName").textContent = "Residence " + u.num;',
+               'planLbl = Math.round(u.total / 10) * 10 + " m\u00B2 Residence"; gid("pName").textContent = gid("pbName").textContent = planLbl;')
+    html = sub(html, '"\u2190 Back to Residence " + planNum + " Overview"', '"\u2190 Back to " + planLbl + " Overview"', 0)
     html = sub(html, 'stage.addEventListener("click", function (e) {  // the rooftop is the way in',
                'stage.addEventListener("click", function (e) {  // the rooftop is the way in\n    if (mode === "hub") return;')
 

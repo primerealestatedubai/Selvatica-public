@@ -2632,13 +2632,13 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     area: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M3.5 9.5h6v-6M14.5 20.5v-6h6"/></svg>'
   };
   var pscr = document.getElementById("pscr"), pbox = document.getElementById("pbox"), pTitle = document.getElementById("pTitle"), tbar = document.getElementById("tbar"), tbHint = document.getElementById("tbHint"), rscr = document.getElementById("rscr");
-  var planLeaving = false, curRoom = "", planNum = 0;
+  var planLeaving = false, curRoom = "", planNum = 0, planLbl = "Residence";
   function gid(i) { return document.getElementById(i); }
   function planUnit(lv) { var n = lv === 30 ? FLOOR_LEVEL : FLOOR2_LEVEL, id = lv === 30 ? FLOOR_UNIT : FLOOR2_UNIT; return UD && ULV[n] ? ULV[n][id] : null; }   // lv is the clip key (30 or 20); the residence is FLOOR_LEVEL / FLOOR2_LEVEL
   function fillPlan(lv) {
     var u = planUnit(lv); if (!u) return; planNum = u.num;
     var avail = u.status === "available", sea = u.view === "sea", st = u.status.charAt(0).toUpperCase() + u.status.slice(1);
-    gid("pName").textContent = gid("pbName").textContent = "Residence " + u.num;
+    planLbl = Math.round(u.total / 10) * 10 + " m² Residence"; gid("pName").textContent = gid("pbName").textContent = planLbl;
     gid("pAvail").className = "p-pill" + (avail ? "" : " " + u.status); gid("pAvail").lastChild.textContent = st;
     gid("pLevel").textContent = "Level " + u.n; gid("pView").textContent = sea ? "Sea View" : "City View";
     gid("pViewIc").innerHTML = (sea ? IC.waves : IC.city).replace("<svg", '<svg width="22" height="22" style="display:block;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"');
@@ -2875,7 +2875,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     var s = mode === "topaz" && topBack ? "" : mode === "roof" || mode === "lobby" || mode === "social" || mode === "socaz" || mode === "socarea" || mode === "topaz" || mode === "toparea" ? "roof" : mode === "spot" ? "spot" : (mode === "floor" || mode === "wback") ? (tour ? "tour" : "plan") : "";
     if (s !== curScr) {
       curScr = s; stage.setAttribute("data-scr", s);
-      backBtn.textContent = (mode === "topaz" || mode === "toparea") ? "\u2190 Back to Top Floor" : s === "tour" ? "← Back to Residence " + planNum + " Overview" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
+      backBtn.textContent = (mode === "topaz" || mode === "toparea") ? "\u2190 Back to Top Floor" : s === "tour" ? "← Back to " + planLbl + " Overview" : s === "spot" ? "← Back to Corner View" : s === "plan" || s === "roof" ? "← Back to Building" : "← Back";
       if (s === "plan") planCalc();
     }
     rscr.classList.toggle("on", s === "roof" && cta.classList.contains("on"));
