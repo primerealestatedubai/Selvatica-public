@@ -9,7 +9,7 @@ social area), removes the developer controls, adds the public boxes from src/, w
 index.html here and copies every file the page uses. Animation fixes made on the developer
 page carry over by running this again.
 """
-import os, re, shutil, sys
+import filecmp, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(HERE, "src")
@@ -70,7 +70,7 @@ def main():
             p = os.path.join(d, n)
             if os.path.isfile(p):
                 dst = os.path.join(HERE, n)
-                if not os.path.isfile(dst) or os.path.getsize(dst) != os.path.getsize(p) or os.path.getmtime(dst) < os.path.getmtime(p):
+                if not os.path.isfile(dst) or not filecmp.cmp(p, dst, shallow=False):   # by content: a change that keeps the size (units.json) still comes across
                     shutil.copy2(p, dst)
                 break
         else:
@@ -86,7 +86,7 @@ def main():
             p, dst = os.path.join(dev, f), os.path.join(HERE, f)
             if not os.path.isfile(p):
                 missing.append(f)
-            elif not os.path.isfile(dst) or os.path.getsize(dst) != os.path.getsize(p) or os.path.getmtime(dst) < os.path.getmtime(p):
+            elif not os.path.isfile(dst) or not filecmp.cmp(p, dst, shallow=False):   # by content: a change that keeps the size (units.json) still comes across
                 shutil.copy2(p, dst)
     # the brochure pop-up builds its page paths in script (brochure/p01.webp ... p40.webp): copy the whole folder
     if 'id="bpop"' in html:
@@ -97,7 +97,7 @@ def main():
             os.makedirs(bdst, exist_ok=True)
             for n in sorted(os.listdir(bsrc)):
                 p, dst = os.path.join(bsrc, n), os.path.join(bdst, n)
-                if not os.path.isfile(dst) or os.path.getsize(dst) != os.path.getsize(p) or os.path.getmtime(dst) < os.path.getmtime(p):
+                if not os.path.isfile(dst) or not filecmp.cmp(p, dst, shallow=False):   # by content: a change that keeps the size (units.json) still comes across
                     shutil.copy2(p, dst)
             print("brochure: %d pages" % len(os.listdir(bdst)))
     print("index.html written; %d files referenced" % len(names))

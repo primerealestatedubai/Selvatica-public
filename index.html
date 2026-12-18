@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1a28">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@500;600&family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@500;600&family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap">
 <style>
 /* Layout: full-bleed elevation of the tower; one glass band follows the pointer from floor to floor.
    Single committed look (sky + glass), so colors are explicit rather than themed. */
@@ -176,6 +176,12 @@ body { background: var(--ground); color: var(--chip-fg); font-family: var(--font
 .c-side .in { gap: 10px; }
 .c-side .n { position: absolute; left: 8px; top: 2px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 500 16px/1 var(--font-body); color: var(--cream); }
 .c-mapwrap.noplan .c-side { opacity: 0; }
+/* apply_card_tweaks.py: a smaller level indicator (about 40% smaller, centred where it was), City View further from the plan, N centred over Sea View */
+#cLvl { font-size: calc(24.6px * var(--ps)); gap: calc(15.6px * var(--ps)); top: calc(max(84px, 50% - 345px * var(--ps)) - 47px * var(--ps)); }
+#cLvl .lv-arrow { width: calc(28.8px * var(--ps)); height: calc(28.8px * var(--ps)); }
+#cLvl .lv-arrow svg { width: calc(12px * var(--ps)); height: calc(12px * var(--ps)); }
+.c-side.r .in { left: calc(50% + 16px); }
+.c-side.l .n { left: 50%; transform: translateX(-50%); }
 .c-map { position: relative; aspect-ratio: 1020 / 741; }
 .c-map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 0 5px rgba(244, 234, 214, .30)); transition: opacity .3s ease; }
 .c-map.empty svg { opacity: .10; }
@@ -404,7 +410,7 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 
 /* ---- Brochure pop-up (menu box > Brochure): a card over the page (light blur behind, no darkening) with the brochure pages and a Download button (not active yet) ---- */
 #bpop { padding: 24px; background: rgba(255, 255, 255, .02); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-#bpop .bp-card { position: relative; flex: none; width: min(1120px, 86vw); height: min(760px, 84vh); border-radius: 22px; overflow: hidden; background: #f8f2e6; color: #2b2418; font-family: var(--font-body);
+#bpop .bp-card { position: relative; flex: none; width: min(1720px, 88vw); height: min(1080px, 87vh); border-radius: 22px; overflow: hidden; background: #f8f2e6; color: #2b2418; font-family: var(--font-body);
   border: 1px solid rgba(255, 255, 255, .6); box-shadow: 0 30px 90px rgba(10, 16, 28, .35), 0 6px 20px rgba(10, 16, 28, .12); transform: translateY(16px) scale(.985); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
 #bpop.on .bp-card { transform: none; }
 #bpop .bp-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: 16px; padding: 18px 22px 0 28px; }
@@ -502,6 +508,31 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 .iv-t.dim { opacity: .16 !important; }
 .iv-t.sel { outline: 2px solid #fff; outline-offset: 1px; z-index: 1; box-shadow: 0 0 0 5px rgba(140, 190, 255, .25), 0 0 22px rgba(140, 190, 255, .45); }
 .iv-t:focus-visible { outline: 2px solid #9cc4ff; outline-offset: 1px; }
+/* glass tiles (apply_inv_glass.py): a light tinted fill, a soft sheen at the top and a hairline border; the price carries the status colour */
+.iv-t { border-radius: 8px; background: rgba(255, 255, 255, .022); border-color: rgba(255, 255, 255, .045); color: rgba(214, 226, 242, .42); }
+.iv-t.a, .iv-t.r { -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3); }
+.iv-t.a { color: rgba(214, 250, 234, .72); background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(70, 222, 164, .18), rgba(30, 160, 112, .08));
+  border-color: rgba(130, 240, 196, .24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 0 14px rgba(70, 220, 160, .05); }
+.iv-t.r { color: rgba(255, 240, 206, .72); background: linear-gradient(180deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(255, 214, 110, .19), rgba(240, 186, 74, .09));
+  border-color: rgba(255, 220, 140, .24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 0 14px rgba(240, 190, 80, .04); }
+.iv-t.a b { color: #9cf2cd; } .iv-t.r b { color: #ffdc8e; }
+.iv-t.a:hover, .iv-t.r:hover { filter: none; }
+.iv-t.a:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(62, 214, 156, .30), rgba(30, 160, 112, .15)); border-color: rgba(140, 242, 200, .55); }
+.iv-t.r:hover { background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(246, 198, 84, .28), rgba(200, 150, 40, .14)); border-color: rgba(255, 222, 140, .52); }
+.iv-t.sel { outline: 1.5px solid rgba(255, 255, 255, .92); outline-offset: 1px; box-shadow: 0 0 0 4px rgba(140, 190, 255, .18), 0 0 18px rgba(140, 190, 255, .35); }
+/* modern grid (apply_inv_modern.py): sharp tiles with a hairline in the status colour, no boxes on sold units, flat headers */
+.iv-t { border-radius: 3px; border-color: transparent; background: rgba(255, 255, 255, .018); }
+.iv-t:hover { background: rgba(255, 255, 255, .06); border-color: transparent; }
+.iv-t.a { border-color: rgba(130, 240, 196, .26); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.iv-t.r { border-color: rgba(255, 220, 140, .24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.iv-t.a:hover { border-color: rgba(140, 242, 200, .55); } .iv-t.r:hover { border-color: rgba(255, 222, 140, .52); }
+.iv-t b { font-weight: 600; letter-spacing: .01em; } .iv-t.a em, .iv-t.r em { opacity: .62; }
+.iv-t.u { background: none; border-color: transparent; font-style: italic; color: rgba(200, 216, 238, .34); }
+.iv-t.n { color: rgba(200, 216, 238, .12); }
+.iv-t.sel { border-radius: 3px; outline: 1.5px solid rgba(255, 255, 255, .9); outline-offset: 1px; box-shadow: 0 0 0 4px rgba(140, 190, 255, .14), 0 0 16px rgba(140, 190, 255, .28); }
+.iv-ch { border-radius: 0; background: rgba(9, 18, 34, .96); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .10); color: rgba(210, 224, 242, .7); }
+.iv-ch.hot { background: rgba(9, 18, 34, .96); color: #fff; box-shadow: inset 0 -2px 0 rgba(140, 190, 255, .7); }
+.iv-lv { border-radius: 3px; } .iv-lv.hot { box-shadow: inset 2px 0 0 rgba(140, 190, 255, .7); }
 .iv-side { flex: none; width: 372px; min-height: 0; display: flex; flex-direction: column; gap: 11px; padding: 16px 18px 16px; box-sizing: border-box; border-radius: 18px; overflow: auto; scrollbar-width: thin;
   background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03)); border: 1px solid rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
 .iv-r1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -625,7 +656,46 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #stage.intro #filters { transition-delay: .18s, .18s, 0s; }
 @media (min-aspect-ratio: 1/1) { #ui:not(.hide) ~ #req { opacity: 1; pointer-events: auto; left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 4px); bottom: auto; } }   /* Request Information is no longer in the menu box: the front screen shows it at the top right, like every other screen */
 /* ---- end left panel ---- */
+/* ---- Project Explorer image tiles (apply_px_tiles.py) ---- */
+.px-im, .px-ar { display: none; }
+#lnav:not(.px-meas) .px-grid { gap: 8px; }
+#lnav:not(.px-meas) .px-b { position: relative; overflow: hidden; isolation: isolate; height: 66px; padding: 0 9px 9px 11px; align-items: flex-end; justify-content: space-between; gap: 4px; border-radius: 9px;
+  font: 500 14px/1 var(--font-body); color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .55); background: #2c3d57; border: 1px solid rgba(255, 255, 255, .34); box-shadow: 0 4px 14px rgba(8, 22, 48, .22); transition: border-color .2s ease, box-shadow .2s ease; }
+#lnav:not(.px-meas) .px-im { display: block; position: absolute; inset: 0; z-index: -1; background-position: center; background-size: cover; background-repeat: no-repeat; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+#lnav:not(.px-meas) .px-im::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 18, 34, 0) 30%, rgba(8, 18, 34, .26) 58%, rgba(8, 18, 34, .7)); }
+#lnav:not(.px-meas) .px-b > svg:not(.px-ar) { display: none; }
+#lnav:not(.px-meas) #lnTrailer > svg:not(.px-ar) { display: block; position: absolute; left: 50%; top: 40%; width: 26px; height: 26px; transform: translate(-50%, -50%); stroke-width: 1.2; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)); }
+#lnav:not(.px-meas) .px-b span { overflow: hidden; text-overflow: ellipsis; }
+#lnav:not(.px-meas) .px-ar { display: block; flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+#lnav:not(.px-meas) .px-b:hover { background: #2c3d57; border-color: rgba(255, 255, 255, .7); box-shadow: 0 6px 18px rgba(8, 22, 48, .32); }
+#lnav:not(.px-meas) .px-b:hover .px-im { transform: scale(1.07); }
+#lnav:not(.px-meas) .px-b:hover .px-ar { transform: translateX(2px); }
+#lnAvail .px-im { background-image: url(px_inventory.webp); }
+#lnBro .px-im { background-image: url(px_living.webp); }
+#lnTrailer .px-im { background-image: url(px_trailer.webp); }
+#lnRoof .px-im { background-image: url(px_rooftop.webp); }
+#lnSocial .px-im { background-image: url(px_amenities.webp); }
+#lnLobby .px-im { background-image: url(px_lobby.webp); }
+/* ---- Residence Finder text +1 px, taller explorer tiles (apply_filter_font.py) ---- */
+#filters h3.px-h { font-size: 13px; line-height: 12px; }
+#filters .f-g h4 { font-size: 16px; line-height: 18px; }
+#filters .f-chip { font-size: 15.5px; line-height: 14.5px; }
+#filters .f-sel select { font-size: 16px; line-height: 18px; }
+#filters #fCount { font-size: 41px; line-height: 40px; }
+#filters .f-count .fc span { font-size: 15px; line-height: 17.5px; }
+#filters #resetBtn { font-size: 15.5px; line-height: 14.5px; }
+#filters #matchBtn { font-size: 14.5px; line-height: 13.5px; }
+#lnav:not(.px-meas) .px-b { height: 100px; }
+/* ---- count row: one line, number in the CTA font (apply_count_row.py) ---- */
+#filters .f-count .fc { align-items: center; gap: 11px; }
+#filters #fCount { font: 300 25px/40px var(--font-body); letter-spacing: .01em; }
+#filters .f-count .fc span { white-space: nowrap; font-size: 15px; line-height: 40px; }
+/* ---- explorer tiles: bigger labels, 15% taller (apply_px_bigger.py) ---- */
+#lnav:not(.px-meas) .px-b { height: 115px; font-size: 19px; }
+#lnav:not(.px-meas) .px-ar { width: 17px; height: 17px; }
+#lnav:not(.px-meas) #lnBro .px-im { background-position: center; }
 #ui:not(.hide) ~ #req { opacity: 0 !important; pointer-events: none !important; }   /* the front screen (whole building) has no Request Information button */
+#req { display: none !important; }   /* Request Information removed from every screen (apply_no_req.py) */
 #stage[data-scr="tour"] #back { left: auto; right: var(--m); top: calc(max(24px, env(safe-area-inset-top, 0px)) + 62px); }
 @media (max-aspect-ratio: 1/1) { #stage[data-scr="tour"] #back { left: var(--m); right: auto; top: calc(max(24px, env(safe-area-inset-top, 0px)) + 70px); } }
 
@@ -816,7 +886,7 @@ button.rl:hover { filter: brightness(1.22); }
 /* Personalized proposal: the sheet (#prmodal) and the small details form (#pdmodal) */
 #prmodal .card { display: grid; grid-template-columns: 282px minmax(0, 1fr); width: 1200px; height: 800px; border-radius: 22px; overflow: hidden; background: linear-gradient(135deg, #faf4e8, #f3eadb); color: #2b2418; box-shadow: 0 30px 90px rgba(0, 0, 0, .4); font-family: var(--font-body); }
 .pr-side { position: relative; display: flex; flex-direction: column; align-items: center; padding: 50px 30px 40px; color: #fff; background: #4f78a8 url(modal_bld.webp) 50% 78% / cover no-repeat; }
-.pr-side::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 40, 84, .34) 0%, rgba(14, 40, 84, 0) 38%, rgba(10, 28, 62, .86) 100%); }
+.pr-side::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 40, 84, .08) 0%, rgba(14, 40, 84, 0) 40%, rgba(10, 28, 62, .18) 100%); }
 .pr-side > * { position: relative; }
 .pr-side .lg1 { width: 150px; display: block; filter: drop-shadow(0 2px 10px rgba(0, 20, 50, .35)); }
 .pr-side .rule { display: block; width: 74px; height: 1px; margin: 16px 0 20px; background: rgba(255, 255, 255, .7); }
@@ -860,7 +930,7 @@ button.rl:hover { filter: brightness(1.22); }
 .pr-foot { display: flex; align-items: center; justify-content: center; gap: 9px; margin: auto 0 0; padding-top: 10px; font: 400 13.5px/1.2 var(--font-body); } .pr-foot svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 #pdmodal .card { width: 560px; padding: 30px 38px 32px; border-radius: 22px; background: #f8f2e6; color: #2b2418; box-shadow: 0 30px 90px rgba(0, 0, 0, .4); font-family: var(--font-body); }
 #pdmodal .x { top: 14px; right: 14px; width: 36px; height: 36px; background: transparent; } #pdmodal .x:hover { background: rgba(43, 36, 24, .08); }
-.pd-lg { display: block; width: 118px; margin: 0 auto; }
+.pd-lg { display: block; width: 168px; margin: 6px auto 4px; filter: brightness(0); opacity: .86; }
 .pd-rule { height: 1px; margin: 14px 0 22px; background: rgba(43, 36, 24, .3); }
 #pdmodal h2 { margin: 0; text-align: center; font: 500 44px/1.05 var(--font-display); }
 .pd-sub { margin: 12px 0 24px; text-align: center; font: 400 13px/1 var(--font-body); letter-spacing: .3em; text-transform: uppercase; }
@@ -901,7 +971,7 @@ button.rl:hover { filter: brightness(1.22); }
 #pccBtn:hover { color: #fff; }
 #pccBtn i { font-style: normal; }
 @media (max-aspect-ratio: 1/1) { #pccBtn i.pw { display: none; } #pccBtn { padding: 9px 13px; font-size: 13px; } }
-#pcc { --cs: 1; position: fixed; inset: 0; z-index: 15; overflow: hidden; background: #f4ecd9; color: #2b2418; font-family: var(--font-body); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+#pcc { --cs: 1; position: fixed; inset: 0; z-index: 15; overflow: hidden; background: #ffffff; color: #2b2418; font-family: var(--font-body); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
 #pcc.on { opacity: 1; pointer-events: auto; }
 #pcc * { box-sizing: border-box; }
 #pcc button { font-family: inherit; cursor: pointer; }
@@ -930,7 +1000,7 @@ button.rl:hover { filter: brightness(1.22); }
 .pc-row div { flex: 1; min-width: 0; } .pc-row b { display: block; font: 500 17px/1.1 var(--font-body); } .pc-row small { display: block; margin-top: 3px; font: 400 13px/1 var(--font-body); color: #6a5e4d; }
 .pc-row span { font: 500 21px/1 var(--font-display); font-variant-numeric: lining-nums; }
 .pc-h2 { margin: 14px 0 9px; font: 500 30px/1 var(--font-display); }
-.pc-tog { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 12px; background: rgba(120, 100, 60, .12); }
+.pc-tog { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 12px; background: rgba(120, 100, 60, .12); }
 .pc-tog button { height: 38px; border: 0; border-radius: 9px; background: transparent; color: #4a3f31; font: 500 16px/1 var(--font-body); transition: background .2s ease, color .2s ease; }
 .pc-tog button[aria-pressed="true"] { background: linear-gradient(180deg, #2f609f, #1f4a86); color: #f6efe0; }
 .pc-blk { display: none; height: 262px; margin-top: 12px; flex-direction: column; justify-content: space-between; }
@@ -1230,7 +1300,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   <div id="ui" class="nocard">
     <img id="brand" src="logo_prime_white.png" alt="Prime Proptech AI" draggable="false"><img id="brandD" src="logo_prime_black.png" alt="" aria-hidden="true" draggable="false">
     <button id="fToggle" type="button" aria-expanded="false">Filters</button>
-    <nav id="lnav" class="panel" aria-label="Project Explorer"><h3 class="px-h">Project Explorer</h3><div class="px-grid"><button type="button" class="px-b" id="lnAvail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Inventory</span></button><button type="button" class="px-b" id="lnBro" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.6 4.6 6.4 4.3 3 5.3v13.4c3.4-1 6.6-.7 9 .9 2.4-1.6 5.6-1.9 9-.9V5.3c-3.4-1-6.6-.7-9 .9Z"/><path d="M12 6.2v13.4"/></svg><span>Brochure</span></button><button type="button" class="px-b" id="lnTrailer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4Z"/></svg><span>Trailer</span></button><button type="button" class="px-b" id="lnRoof"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Rooftop</span></button><button type="button" class="px-b" id="lnSocial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg><span>Amenities</span></button><button type="button" class="px-b" id="lnLobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V3.5h14V21"/><path d="M9 21v-9.5a3 3 0 0 1 6 0V21"/><path d="M12 8.5V8"/></svg><span>Lobby</span></button></div></nav>
+    <nav id="lnav" class="panel" aria-label="Project Explorer"><h3 class="px-h">Project Explorer</h3><div class="px-grid"><button type="button" class="px-b" id="lnAvail"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Inventory</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnBro" aria-haspopup="dialog"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.6 4.6 6.4 4.3 3 5.3v13.4c3.4-1 6.6-.7 9 .9 2.4-1.6 5.6-1.9 9-.9V5.3c-3.4-1-6.6-.7-9 .9Z"/><path d="M12 6.2v13.4"/></svg><span>Brochure</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnTrailer"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4Z"/></svg><span>Trailer</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnRoof"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Rooftop</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnSocial"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg><span>Amenities</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnLobby"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V3.5h14V21"/><path d="M9 21v-9.5a3 3 0 0 1 6 0V21"/><path d="M12 8.5V8"/></svg><span>Lobby</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button></div></nav>
     <aside id="filters" class="panel" aria-label="Residence Finder">
       <h3 class="px-h">Residence Finder</h3>
       <div class="f-g"><h4>Starting Price (USD)</h4><div class="f-chips" data-g="price">
@@ -1246,7 +1316,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
         <button type="button" class="f-arrow" id="fNext" aria-label="Higher level"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5"/></svg></button></div></div>
       <div class="f-g"><h4>Orientation</h4><div class="f-chips" data-g="view">
         <button type="button" class="f-chip ic" data-v="sea" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 13q2-2 4 0t4 0t4 0t4 0t4 0"/><path d="M2 18q2-2 4 0t4 0t4 0t4 0t4 0"/></svg>Sea View</button><button type="button" class="f-chip ic" data-v="city" aria-pressed="false"><svg viewBox="0 0 26 24" aria-hidden="true"><path d="M1 22.5H25"/><rect x="3" y="4" width="7" height="18.5"/><path d="M5.5 8.5h2M5.5 12.5h2M5.5 16.5h2"/><rect x="12" y="10" width="6" height="12.5"/><path d="M14 14h2M14 18h2"/><rect x="19.5" y="14" width="5" height="8.5"/></svg>City View</button></div></div>
-      <div class="f-count"><div class="fc"><b id="fCount">&ndash;</b><span id="fCountT">Matching<br>residences</span></div>
+      <div class="f-count"><div class="fc"><b id="fCount">&ndash;</b><span id="fCountT">Matching residences</span></div>
         <button id="resetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>Reset</button></div>
       <button id="matchBtn" type="button" aria-pressed="false" title="Show the matching residences on the building"><span id="matchN">Explore Available Residences</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
     </aside>
@@ -1433,10 +1503,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 <div id="prmodal" class="ov" aria-hidden="true" role="dialog" aria-label="Your personalized proposal">
   <div class="card">
     <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <div class="pr-side">
-      <img class="lg1" src="logo_prime_white.png" alt="Prime PropTech" draggable="false"><i class="rule"></i><img class="lg2" src="logo_selvatica.png" alt="Selvática Residences" draggable="false">
-      <h3>Your Personalized Proposal</h3><i></i>
-    </div>
+    <div class="pr-side"></div>
     <div class="pr-main">
       <div class="pr-id" id="prId"></div>
       <div class="pr-top">
@@ -1461,7 +1528,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 <div id="pdmodal" class="ov" aria-hidden="true" role="dialog" aria-label="Personalize your proposal">
   <div class="card">
     <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    <img class="pd-lg" src="logo_prime_black.png" alt="Prime PropTech" draggable="false">
+    <img class="pd-lg" src="logo_selvatica.png" alt="Selv&aacute;tica Residences" draggable="false">
     <div class="pd-rule"></div>
     <form id="pdForm" novalidate>
       <h2>Personalize Your Proposal</h2>
@@ -1494,9 +1561,9 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
       <h2 class="pc-h">Payment Plan</h2>
       <div class="pc-pp" id="pcPP"></div>
       <h2 class="pc-h2">Purchase Options</h2>
-      <div class="pc-tog" id="pcTog"><button type="button" data-m="cash" aria-pressed="false">Cash Purchase</button><button type="button" data-m="mort" aria-pressed="true">Mortgage</button></div>
+      <div class="pc-tog" id="pcTog"><button type="button" data-e="10" aria-pressed="false">10%</button><button type="button" data-e="20" aria-pressed="false">20%</button><button type="button" data-e="30" aria-pressed="true">30%</button></div>
       <div class="pc-blk on" id="pcMort">
-        <div class="pc-sl"><label for="pcEq">Equity Contribution</label><output id="pcEqV"></output><input id="pcEq" type="range" min="20" max="80" step="5" value="30"></div>
+        <div class="pc-sl"><label for="pcEq">Equity Contribution</label><output id="pcEqV"></output><input id="pcEq" type="range" min="10" max="90" step="5" value="30"></div>
         <div class="pc-sl"><label for="pcRt">Interest Rate</label><output id="pcRtV"></output><input id="pcRt" type="range" min="3" max="9" step="0.1" value="6"></div>
         <div><div class="pc-lbl">Loan Term</div><div class="pc-pills" id="pcTerm"><button type="button" data-t="15" aria-pressed="false">15 yrs</button><button type="button" data-t="20" aria-pressed="false">20 yrs</button><button type="button" data-t="25" aria-pressed="true">25 yrs</button><button type="button" data-t="30" aria-pressed="false">30 yrs</button></div></div>
         <div class="pc-sum"><div><small>Own Capital</small><b id="pcCap"></b></div><div><small>Estimated Monthly Payment</small><b id="pcMo"></b></div></div>
@@ -1646,7 +1713,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   }
 
   // ---- The level card (right) and the filters (left) ----
-  var FLOOR_LEVEL = 30, FLOOR_UNIT = 8, FLOOR2_LEVEL = 20, FLOOR2_UNIT = 5;            // the two units that have a walkthrough: only on these does Explore Residence work for now
+  var FLOOR_LEVEL = 25, FLOOR_UNIT = 8, FLOOR2_LEVEL = 18, FLOOR2_UNIT = 5;            // the two units that have a walkthrough: only on these does Explore Residence work for now
   var ROOF_LEVEL = 0, PLAN_FROM = 1, PLAN_TO = 34, PH_FROM = 33, UNIT_COUNT = 9;   // levels 1 to 32: the typical floor plan (9 units); 33 and 34: the penthouse plan (6 units)
   function uc(n) { return n >= PH_FROM ? 6 : 9; }
   var PLANS = {"typ":{"vb":[0,0,1020,678],"units":{"8":{"d":"M695 23 L695 166 L992 166 L992 23 Z","c":[844,95]},"9":{"d":"M695 177 L695 369 L814 370 L814 177 Z","c":[755,271]},"7":{"d":"M852 177 L852 416 L992 417 L992 177 Z","c":[922,290]},"4":{"d":"M309 357 L309 464 L517 464 L517 357 Z","c":[413,410]},"1":{"d":"M37 359 L31 363 L26 378 L26 614 L29 627 L35 632 L45 635 L203 635 L203 357 L48 357 Z","c":[115,502]},"6":{"d":"M852 427 L852 488 L825 490 L825 635 L981 634 L988 628 L992 617 L992 427 Z","c":[922,562]},"5":{"d":"M814 493 L621 493 L621 635 L814 635 Z","c":[718,564]},"2":{"d":"M214 494 L216 635 L407 635 L407 493 Z","c":[311,564]},"3":{"d":"M418 493 L418 635 L611 635 L610 493 Z","c":[514,564]}}},"ph":{"vb":[0,0,1020,678],"units":{"4":{"d":"M665 38 L659 55 L659 154 L839 155 L840 363 L993 363 L993 32 L681 32 L671 34 Z","c":[914,188]},"5":{"d":"M670 176 L670 363 L812 363 L812 176 Z","c":[742,268]},"6":{"d":"M299 372 L299 480 L521 480 L520 372 Z","c":[410,424]},"1":{"d":"M15 380 L12 390 L12 638 L18 651 L30 655 L383 655 L382 510 L171 510 L169 372 L32 372 L22 374 Z","c":[120,565]},"3":{"d":"M993 375 L845 375 L844 510 L638 510 L638 655 L974 655 L986 651 L992 643 L993 632 Z","c":[909,546]},"2":{"d":"M394 510 L394 655 L626 655 L626 510 Z","c":[511,581]}}}};   // the brochure plans: typical floor (units 1 to 9) and penthouse floor (units 1 to 6), traced from the brochure pages
@@ -1699,7 +1766,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   }
 
   // The unit data: the price list of the Inventory pop-up (size, price, a = available / r = reserved / s = sold; not listed = sold)
-  var INV = {"0701":[115,540500,"r"],"0702":[80,376000,"r"],"0703":[80,376000,"a"],"0704":[62,294500,"r"],"0705":[80,376000,"a"],"0706":[110,517000,"a"],"0707":[78,366600,"a"],"0708":[110,517000,"r"],"0802":[80,376000,"a"],"0803":[80,376000,"a"],"0805":[80,376000,"a"],"0806":[110,517000,"a"],"0807":[78,366600,"a"],"0808":[110,517000,"a"],"0903":[85,399500,"a"],"0905":[81,380700,"a"],"0906":[112,526400,"a"],"0907":[78,366600,"a"],"0908":[110,517000,"a"],"1003":[80,376000,"r"],"1005":[80,376000,"r"],"1006":[110,517000,"a"],"1007":[78,366600,"r"],"1103":[80,376000,"r"],"1105":[80,376000,"r"],"1106":[110,517000,"a"],"1107":[78,366600,"r"],"1108":[110,517000,"a"],"1203":[85,399500,"r"],"1206":[112,526400,"a"],"1207":[78,366600,"r"],"1208":[110,517000,"a"],"1303":[85,399500,"a"],"1305":[81,380700,"r"],"1306":[112,526400,"a"],"1307":[78,366600,"r"],"1401":[115,540500,"a"],"1402":[80,376000,"r"],"1403":[80,376000,"r"],"1405":[80,376000,"r"],"1406":[110,517000,"a"],"1601":[115,552000,"a"],"1603":[85,408000,"r"],"1606":[112,537600,"a"],"1607":[78,374400,"r"],"1706":[110,528000,"a"],"1805":[81,388800,"r"],"1806":[112,537600,"r"],"1807":[78,374400,"r"],"1906":[110,528000,"a"],"1908":[110,528000,"a"],"2103":[80,392000,"r"],"2105":[80,392000,"r"],"2106":[110,539000,"a"],"2107":[78,382200,"r"],"2205":[80,392000,"r"],"2206":[110,539000,"a"],"2208":[110,539000,"a"],"2303":[85,416500,"r"],"2305":[81,396900,"r"],"2307":[78,382200,"r"],"2403":[85,416500,"r"],"2405":[81,396900,"r"],"2408":[110,539000,"a"],"2506":[110,539000,"a"],"2508":[110,539000,"a"],"2603":[80,392000,"r"],"2705":[81,405000,"r"],"2707":[78,390000,"r"],"2807":[78,390000,"r"],"2905":[81,405000,"r"],"3301":[204,1091400,"r"],"3303":[195,1043250,"r"],"3304":[195,1043250,"a"],"3404":[195,1043250,"r"],"3406":[116,620600,"a"]};
+  var INV = {"0701":[115,540500,"r"],"0702":[80,376000,"r"],"0703":[80,376000,"a"],"0704":[62,294500,"r"],"0705":[80,376000,"a"],"0706":[110,517000,"a"],"0707":[78,366600,"a"],"0708":[110,517000,"r"],"0802":[80,376000,"a"],"0803":[80,376000,"a"],"0805":[80,376000,"a"],"0806":[110,517000,"a"],"0807":[78,366600,"a"],"0808":[110,517000,"a"],"0903":[85,399500,"a"],"0905":[81,380700,"a"],"0906":[112,526400,"a"],"0907":[78,366600,"a"],"0908":[110,517000,"a"],"1003":[80,376000,"r"],"1005":[80,376000,"r"],"1006":[110,517000,"a"],"1007":[78,366600,"r"],"1103":[80,376000,"r"],"1105":[80,376000,"r"],"1106":[110,517000,"a"],"1107":[78,366600,"r"],"1108":[110,517000,"a"],"1203":[85,399500,"r"],"1206":[112,526400,"a"],"1207":[78,366600,"r"],"1208":[110,517000,"a"],"1303":[85,399500,"a"],"1305":[81,380700,"r"],"1306":[112,526400,"a"],"1307":[78,366600,"r"],"1401":[115,540500,"a"],"1402":[80,376000,"r"],"1403":[80,376000,"r"],"1405":[80,376000,"r"],"1406":[110,517000,"a"],"1601":[115,552000,"a"],"1603":[85,408000,"r"],"1606":[112,537600,"a"],"1607":[78,374400,"r"],"1706":[110,528000,"a"],"1805":[81,388800,"a"],"1806":[112,537600,"r"],"1807":[78,374400,"r"],"1906":[110,528000,"a"],"1908":[110,528000,"a"],"2103":[80,392000,"r"],"2105":[80,392000,"r"],"2106":[110,539000,"a"],"2107":[78,382200,"r"],"2205":[80,392000,"r"],"2206":[110,539000,"a"],"2208":[110,539000,"a"],"2303":[85,416500,"r"],"2305":[81,396900,"r"],"2307":[78,382200,"r"],"2403":[85,416500,"r"],"2405":[81,396900,"r"],"2408":[110,539000,"a"],"2506":[110,539000,"a"],"2508":[110,539000,"a"],"2603":[80,392000,"r"],"2705":[81,405000,"r"],"2707":[78,390000,"r"],"2807":[78,390000,"r"],"2905":[81,405000,"r"],"3301":[204,1091400,"r"],"3303":[195,1043250,"r"],"3304":[195,1043250,"a"],"3404":[195,1043250,"r"],"3406":[116,620600,"a"]};
   var TYPA = [7, 8, 10, 11, 14, 15, 17, 19, 21, 22, 25, 26, 28, 31, 32];   // typical floor A (brochure); the other levels have floor B
   var SZ_A = [0, 115, 80, 80, 62, 80, 110, 78, 110, 62], SZ_B = [0, 115, 81, 85, 62, 81, 112, 78, 110, 62];
   var PHU = { 1: [206, 3, "sea"], 2: [150, 2, "sea"], 3: [195, 3, "city"], 4: [195, 3, "city"], 5: [109, 2, "city"], 6: [116, 2, "sea"] };   // penthouse: size, bedrooms, view (A = 01, 03, 04, B = 02, 05, 06)
@@ -1758,7 +1825,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     var u = ULV[n][selUnit], can = canExplore(n, selUnit);
     rName.textContent = "Residence " + u.num; rPrice.innerHTML = u.price ? "USD " + fmt(u.price) : "<small>From</small>USD " + fmt(u.est); rPpm.textContent = "USD " + fmt(u.ppm || u.estRate) + " / m²";
     rRows.innerHTML = "<li>" + ICON.bed + u.beds + (u.beds === 1 ? " Bedroom" : " Bedrooms") + "</li><li>" + ICON.area + u.total + " m² Total Area</li><li>" + (u.view === "sea" ? ICON.sea + "Sea View" : ICON.city + "City View") + "</li><li>" + ICON.yld + "Est. Gross Yield " + u.yld + "%</li>";
-    exImg.src = n === 30 ? "res30.webp" : n === 20 ? "res20.webp" : "residence.webp";   // the living room of that level (level 30 and level 20 each have their own; the other levels keep the first picture)
+    exImg.src = n === FLOOR_LEVEL ? "res30.webp" : n === FLOOR2_LEVEL ? "res20.webp" : "residence.webp";   // the living room of that level (level 30 and level 20 each have their own; the other levels keep the first picture)
     exLbl.textContent = "Explore Residence " + u.num; exBtn.classList.toggle("na", !can); exBtn.setAttribute("aria-disabled", can ? "false" : "true"); exBtn.title = can ? "" : "Walkthrough coming soon";
   }
 
@@ -1787,7 +1854,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     }
     fLevel.value = info.plan ? String(info.n) : "";
     cNum.classList.remove("tick"); void cNum.offsetWidth; cNum.classList.add("tick");
-    if (typeof wLoad === "function") { if (info.n === FLOOR_LEVEL) wLoad(30); else if (info.n === FLOOR2_LEVEL) wLoad(20); }   // the visitor is looking at the level with the walkthrough: start fetching it now
+    if (typeof wLoad === "function" && typeof WSTATE === "object") { if (info.n === FLOOR_LEVEL) wLoad(30); else if (info.n === FLOOR2_LEVEL) wLoad(20); }   // the visitor is looking at the level with the walkthrough: start fetching it now
   }
 
   uRows.addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (tr) selectUnit(+tr.getAttribute("data-u")); });
@@ -1801,7 +1868,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   // The filters: chips toggle options (any of the chosen ones inside a group, all groups together). A chip that would leave no residence is greyed out.
   var chipEls = [].slice.call(document.querySelectorAll("#filters .f-chip"));
   var matchCnt = 0;
-  function matchText() { matchN.textContent = availOn ? "Hide Available Residences" : "Explore Available Residences"; var fc = document.getElementById("fCount"), ft = document.getElementById("fCountT"); if (fc) fc.textContent = matchCnt; if (ft) ft.innerHTML = matchCnt === 1 ? "Matching<br>residence" : "Matching<br>residences"; }   // the left panel: the count sits above the button (apply_left_panel.py)
+  function matchText() { matchN.textContent = availOn ? "Hide Available Residences" : "Explore Available Residences"; var fc = document.getElementById("fCount"), ft = document.getElementById("fCountT"); if (fc) fc.textContent = matchCnt; if (ft) ft.textContent = matchCnt === 1 ? "Matching residence" : "Matching residences"; }   // the left panel: the count sits above the button (apply_left_panel.py)
   function updateFilters() {
     if (!UD) return;
     var cnt = 0, i;
@@ -1893,7 +1960,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     ovRows.forEach(function (cells, k) {
       var n = bands[k].n, lv = ULV[n];
       [].forEach.call(cells, function (r, c) {
-        var u = lv ? lv[(n >= PH_FROM ? FACING_PH : FACING)[c]] : null, show = !!u && u.status !== "sold" && isMatch(u);
+        var u = lv ? lv[(n >= PH_FROM ? FACING_PH : FACING)[c]] : null, show = !!u && n !== PLAN_TO && u.status !== "sold" && isMatch(u);   // the top storey (the taller rooftop band) shows no block
         r.classList.toggle("off", !show); r.classList.toggle("av", show && u.status === "available"); r.classList.toggle("rs", show && u.status === "reserved"); r.classList.toggle("sd", show && u.status === "sold");
         r.querySelector("title").textContent = show ? "Residence " + u.num + " \u00B7 " + u.status.charAt(0).toUpperCase() + u.status.slice(1) : "";
       });
@@ -2476,7 +2543,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   var pscr = document.getElementById("pscr"), pbox = document.getElementById("pbox"), pTitle = document.getElementById("pTitle"), tbar = document.getElementById("tbar"), tbHint = document.getElementById("tbHint"), rscr = document.getElementById("rscr");
   var planLeaving = false, curRoom = "", planNum = 0;
   function gid(i) { return document.getElementById(i); }
-  function planUnit(lv) { var id = lv === 30 ? FLOOR_UNIT : FLOOR2_UNIT; return UD && ULV[lv] ? ULV[lv][id] : null; }
+  function planUnit(lv) { var n = lv === 30 ? FLOOR_LEVEL : FLOOR2_LEVEL, id = lv === 30 ? FLOOR_UNIT : FLOOR2_UNIT; return UD && ULV[n] ? ULV[n][id] : null; }   // lv is the clip key (30 or 20); the residence is FLOOR_LEVEL / FLOOR2_LEVEL
   function fillPlan(lv) {
     var u = planUnit(lv); if (!u) return; planNum = u.num;
     var avail = u.status === "available", sea = u.view === "sea", st = u.status.charAt(0).toUpperCase() + u.status.slice(1);
@@ -2986,7 +3053,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     var f = gid("filters"), n = gid("lnav"), c = gid("card"), ps = parseFloat(stage.style.getPropertyValue("--ps")) || 1, K = 1.157, G = 14;
     if (innerWidth / innerHeight < 1) { f.style.top = ""; n.style.top = ""; f.style.removeProperty("--k"); n.style.removeProperty("--k"); f.style.removeProperty("--gv"); n.style.removeProperty("--gv"); f.style.width = n.style.width = ""; f.style.left = n.style.left = ""; return; }
     if (!gid("cBody").hidden && c.offsetHeight > 300 && shownBand && levelInfo(shownBand).n < PH_FROM) centerFilters.ref = c.offsetHeight;   // only a typical level's card is the reference: the shorter penthouse card (33, 34) must not shrink the left boxes   // the full level card is the reference, so the boxes do not jump on the short rooftop / podium cards
-    f.style.removeProperty("--gv"); n.style.removeProperty("--gv");
+    f.style.removeProperty("--gv"); n.style.removeProperty("--gv"); n.classList.add("px-meas");
     var CUT = 72, ch = (centerFilters.ref || 742) * 0.84, k = Math.min(K, (ch - G) / (f.offsetHeight + n.offsetHeight + CUT));   // CUT: the row saved by putting Bedrooms and Apartment Layout side by side, so the pair is that much shorter instead of scaling up   // both boxes share one scale, so the pair fits the card's height
     f.style.setProperty("--k", k.toFixed(4)); n.style.setProperty("--k", k.toFixed(4)); f.style.width = n.style.width = (426 / k).toFixed(1) + "px";   // both boxes are 20 % narrower (426 against 532 px at the panel scale)
       f.style.left = n.style.left = "calc(var(--m) + 101px * var(--ps))";   // +64 px at the panel scale: another 15 % of the box width to the right, 101 px in all   // and 7 % of their width (37 px at the panel scale) closer to the building (10 % was a little too much)   // 5 % narrower on screen than the level card (532 against 560 px at the panel scale): it looked wider than the card
@@ -2996,7 +3063,9 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
       f.style.setProperty("--gv", lo.toFixed(3)); n.style.setProperty("--gv", lo.toFixed(3));
     }
     var t0 = c.offsetTop + ((centerFilters.ref || 742) - ((f.offsetHeight + n.offsetHeight) * k + G)) * ps / 2;   // the pair is 16 % shorter than the level card (the card is the main box) and centred on it, same gap above and below
-    n.style.top = t0.toFixed(1) + "px"; f.style.top = (t0 + (n.offsetHeight * k + G) * ps).toFixed(1) + "px";   // the explorer on top, the finder under it
+    var oh = n.offsetHeight; n.classList.remove("px-meas"); var nh = n.offsetHeight;   // image tiles (apply_px_tiles.py): the layout above used the old button box (px-meas); the taller explorer grows upward, the finder stays put
+    t0 += 30 * k * ps;                               // both boxes sit 30 px (panel scale) lower than centred on the card (apply_left_lower.py)
+    n.style.top = (t0 - (nh - oh) * k * ps).toFixed(1) + "px"; f.style.top = (t0 + (oh * k + G) * ps).toFixed(1) + "px";   // the explorer on top, the finder under it
   }
   window.addEventListener("resize", centerFilters); centerFilters(); setTimeout(centerFilters, 400);
   if (window.ResizeObserver) { new ResizeObserver(centerFilters).observe(gid("card")); new ResizeObserver(centerFilters).observe(gid("filters")); new ResizeObserver(centerFilters).observe(gid("lnav")); }
@@ -3178,7 +3247,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   function pcCalc() {
     if (!PC_U) return; var P = PC_U.price;
     gid("pcMort").classList.toggle("on", PCS.mode === "mort"); gid("pcCash").classList.toggle("on", PCS.mode === "cash");
-    [].forEach.call(gid("pcTog").children, function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-m") === PCS.mode ? "true" : "false"); });
+    [].forEach.call(gid("pcTog").children, function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-e") === PCS.eq ? "true" : "false"); });
     var eqEl = gid("pcEq"), rtEl = gid("pcRt");
     eqEl.style.setProperty("--p", (PCS.eq - eqEl.min) / (eqEl.max - eqEl.min) * 100 + "%"); rtEl.style.setProperty("--p", (PCS.rate - rtEl.min) / (rtEl.max - rtEl.min) * 100 + "%");
     gid("pcEqV").textContent = PCS.eq + "%"; gid("pcRtV").textContent = PCS.rate.toFixed(1) + "%";
@@ -3203,7 +3272,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   gid("pcRt").addEventListener("input", function () { PCS.rate = +this.value; pcCalc(); });
   gid("pcTerm").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.term = +b.getAttribute("data-t"); pcCalc(); } });
   gid("pcChips").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.cash = b.getAttribute("data-c"); pcCalc(); } });
-  gid("pcTog").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.mode = b.getAttribute("data-m"); pcCalc(); } });
+  gid("pcTog").addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button"); if (b) { PCS.mode = "mort"; PCS.eq = +b.getAttribute("data-e"); gid("pcEq").value = PCS.eq; pcCalc(); } });
   function pccFit() { pcc.style.setProperty("--cs", Math.min(innerWidth / 1600, innerHeight / 900).toFixed(4)); }
   window.addEventListener("resize", pccFit); pccFit();
   function pccOpen() { if (curScr !== "plan") return; pcFill(planLv); pccFit(); pcc.scrollTop = 0; pcc.classList.add("on"); pcc.setAttribute("aria-hidden", "false"); }
@@ -3638,7 +3707,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
       pub.style.setProperty("--k", k.toFixed(4)); pub.style.setProperty("--kb", kb.toFixed(4));
       L.style.left = ll.toFixed(1) + "px"; R.style.right = rr.toFixed(1) + "px";   // the logo stays at the far left (CSS)
       var lb = top + lg * k, rh = R.offsetHeight * kb, lh = L.offsetHeight * kb;
-      var rt = Math.max(lb, top, (H - bot - rh + top) / 2 - 10), lt = rt;   // both boxes level, under the logo
+      var rt = Math.max(lb, top, H * 0.866 - Math.max(rh, lh)), lt = rt;   // both boxes level, under the logo; their bottom edge at 86.6% of the window height
       R.style.top = rt.toFixed(1) + "px"; L.style.top = lt.toFixed(1) + "px";
     }
     addEventListener("resize", function () { requestAnimationFrame(function () { if (mode === "floor" && planGate) planCalc(); }); });   // the plan is placed again once the picture has its new size
@@ -3944,7 +4013,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 
 <script id="invJs">
 (function () {   // Inventory pop-up (apply_inventory.py): the matrix of every residence and the detail panel
-  var LIST = {"0701":[115,540500,"r"],"0702":[80,376000,"r"],"0703":[80,376000,"a"],"0704":[62,294500,"r"],"0705":[80,376000,"a"],"0706":[110,517000,"a"],"0707":[78,366600,"a"],"0708":[110,517000,"r"],"0802":[80,376000,"a"],"0803":[80,376000,"a"],"0805":[80,376000,"a"],"0806":[110,517000,"a"],"0807":[78,366600,"a"],"0808":[110,517000,"a"],"0903":[85,399500,"a"],"0905":[81,380700,"a"],"0906":[112,526400,"a"],"0907":[78,366600,"a"],"0908":[110,517000,"a"],"1003":[80,376000,"r"],"1005":[80,376000,"r"],"1006":[110,517000,"a"],"1007":[78,366600,"r"],"1103":[80,376000,"r"],"1105":[80,376000,"r"],"1106":[110,517000,"a"],"1107":[78,366600,"r"],"1108":[110,517000,"a"],"1203":[85,399500,"r"],"1206":[112,526400,"a"],"1207":[78,366600,"r"],"1208":[110,517000,"a"],"1303":[85,399500,"a"],"1305":[81,380700,"r"],"1306":[112,526400,"a"],"1307":[78,366600,"r"],"1401":[115,540500,"a"],"1402":[80,376000,"r"],"1403":[80,376000,"r"],"1405":[80,376000,"r"],"1406":[110,517000,"a"],"1601":[115,552000,"a"],"1603":[85,408000,"r"],"1606":[112,537600,"a"],"1607":[78,374400,"r"],"1706":[110,528000,"a"],"1805":[81,388800,"r"],"1806":[112,537600,"r"],"1807":[78,374400,"r"],"1906":[110,528000,"a"],"1908":[110,528000,"a"],"2103":[80,392000,"r"],"2105":[80,392000,"r"],"2106":[110,539000,"a"],"2107":[78,382200,"r"],"2205":[80,392000,"r"],"2206":[110,539000,"a"],"2208":[110,539000,"a"],"2303":[85,416500,"r"],"2305":[81,396900,"r"],"2307":[78,382200,"r"],"2403":[85,416500,"r"],"2405":[81,396900,"r"],"2408":[110,539000,"a"],"2506":[110,539000,"a"],"2508":[110,539000,"a"],"2603":[80,392000,"r"],"2705":[81,405000,"r"],"2707":[78,390000,"r"],"2807":[78,390000,"r"],"2905":[81,405000,"r"],"3301":[204,1091400,"r"],"3303":[195,1043250,"r"],"3304":[195,1043250,"a"],"3404":[195,1043250,"r"],"3406":[116,620600,"a"]};   // the price list of 15 Dec 2026: "LLUU": [m2, USD, a = available / r = reserved]
+  var LIST = {"0701":[115,540500,"r"],"0702":[80,376000,"r"],"0703":[80,376000,"a"],"0704":[62,294500,"r"],"0705":[80,376000,"a"],"0706":[110,517000,"a"],"0707":[78,366600,"a"],"0708":[110,517000,"r"],"0802":[80,376000,"a"],"0803":[80,376000,"a"],"0805":[80,376000,"a"],"0806":[110,517000,"a"],"0807":[78,366600,"a"],"0808":[110,517000,"a"],"0903":[85,399500,"a"],"0905":[81,380700,"a"],"0906":[112,526400,"a"],"0907":[78,366600,"a"],"0908":[110,517000,"a"],"1003":[80,376000,"r"],"1005":[80,376000,"r"],"1006":[110,517000,"a"],"1007":[78,366600,"r"],"1103":[80,376000,"r"],"1105":[80,376000,"r"],"1106":[110,517000,"a"],"1107":[78,366600,"r"],"1108":[110,517000,"a"],"1203":[85,399500,"r"],"1206":[112,526400,"a"],"1207":[78,366600,"r"],"1208":[110,517000,"a"],"1303":[85,399500,"a"],"1305":[81,380700,"r"],"1306":[112,526400,"a"],"1307":[78,366600,"r"],"1401":[115,540500,"a"],"1402":[80,376000,"r"],"1403":[80,376000,"r"],"1405":[80,376000,"r"],"1406":[110,517000,"a"],"1601":[115,552000,"a"],"1603":[85,408000,"r"],"1606":[112,537600,"a"],"1607":[78,374400,"r"],"1706":[110,528000,"a"],"1805":[81,388800,"a"],"1806":[112,537600,"r"],"1807":[78,374400,"r"],"1906":[110,528000,"a"],"1908":[110,528000,"a"],"2103":[80,392000,"r"],"2105":[80,392000,"r"],"2106":[110,539000,"a"],"2107":[78,382200,"r"],"2205":[80,392000,"r"],"2206":[110,539000,"a"],"2208":[110,539000,"a"],"2303":[85,416500,"r"],"2305":[81,396900,"r"],"2307":[78,382200,"r"],"2403":[85,416500,"r"],"2405":[81,396900,"r"],"2408":[110,539000,"a"],"2506":[110,539000,"a"],"2508":[110,539000,"a"],"2603":[80,392000,"r"],"2705":[81,405000,"r"],"2707":[78,390000,"r"],"2807":[78,390000,"r"],"2905":[81,405000,"r"],"3301":[204,1091400,"r"],"3303":[195,1043250,"r"],"3304":[195,1043250,"a"],"3404":[195,1043250,"r"],"3406":[116,620600,"a"]};   // the price list of 15 Dec 2026: "LLUU": [m2, USD, a = available / r = reserved]
   var TYPA = [7, 8, 10, 11, 14, 15, 17, 19, 21, 22, 25, 26, 28, 31, 32];   // typical floor A (brochure); the other levels have floor B
   var SZ_A = [0, 115, 80, 80, 62, 80, 110, 78, 110, 62], SZ_B = [0, 115, 81, 85, 62, 81, 112, 78, 110, 62];
   var MODEL = [0, "C", "B", "B", "A", "B", "C", "B", "C", "A"], VIEW = [0, "sea", "sea", "sea", "sea", "city", "city", "city", "city", "city"];
@@ -4066,7 +4135,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     slides = u.unc ? [{ src: "brochure/p33.webp", cap: "Penthouse level", ph: true }] : [{ src: md.plan, cap: md.name + " floor plan" }, { src: md.img, cap: "Interior reference", ph: true }];
     slide = 0; showSlide();
     $("ivFpP").style.display = $("ivFpN").style.display = slides.length > 1 ? "" : "none";
-    $("ivGoT").textContent = u.n >= 33 ? "Request Information" : "Explore Residence";
+    $("ivGoT").textContent = "Explore Residence"; $("ivGo").style.display = u.n >= 33 ? "none" : "";
   }
   function step(d) { if (slides.length < 2) return; slide = (slide + d + slides.length) % slides.length; showSlide(); }
   $("ivFpP").addEventListener("click", function () { step(-1); }); $("ivFpN").addEventListener("click", function () { step(1); });
