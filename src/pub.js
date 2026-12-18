@@ -171,6 +171,20 @@
     ["wheel", "touchstart", "touchmove", "keydown"].forEach(function (ev) { vbox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && vbox.classList.contains("on")) { film(false); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     gid("pubBro").addEventListener("click", function () { if (window.openBrochure) window.openBrochure(); else say("The brochure will be available soon"); });   // the brochure pop-up comes from the developer page (broJs)
+    // the Location pop-up: the aerial map of Costa del Este (labels and Selvática in gold come in one after another)
+    (function () {
+      var o = gid("pubMap"), sc = o.querySelector(".mscroll"), sv = o.querySelector(".mp.sv");
+      sv.insertAdjacentHTML("afterbegin", '<span class="ring"></span><span class="ring"></span>');
+      function open() {
+        o.classList.add("on"); o.setAttribute("aria-hidden", "false");
+        if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = sv.offsetLeft - sc.clientWidth / 2;   // narrow screens: start on Selvática
+      }
+      function close() { o.classList.remove("on"); o.setAttribute("aria-hidden", "true"); }
+      gid("pubLoc").addEventListener("click", open);
+      o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) close(); });
+      ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      addEventListener("keydown", function (e) { if (e.key === "Escape" && o.classList.contains("on")) { close(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    })();
     gid("pubTour").addEventListener("click", function () { if (mode === "hub") goFloor(); });
 
     // the request form (there is no mail service behind it yet: it checks the fields and thanks the visitor)

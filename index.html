@@ -1269,6 +1269,64 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 #pubFly.end #pubFlyBack { opacity: 1; pointer-events: auto; transform: none; }
 #pubFly.end #pubFlyBack:hover { filter: brightness(1.15); }
 #pubFlyBack:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* ---------- Location pop-up (the Location tile): the aerial map of Costa del Este, glass labels over the places around, Selvática in gold ---------- */
+#pubMap { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 9, 15, .8); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; pointer-events: none; transition: opacity .4s ease; --gold: #e3c48d; --gold2: #f6e3b8; --gold3: #b48a4c; }
+#pubMap.on { opacity: 1; pointer-events: auto; }
+#pubMap .mcard { position: relative; width: min(1440px, 94vw, calc(88vh * 1629 / 966)); aspect-ratio: 1629 / 966; border-radius: 22px; overflow: hidden; background: #0c1a24; border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 40px 120px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .08); transform: translateY(14px) scale(.975); transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+#pubMap.on .mcard { transform: none; }
+#pubMap .mscroll { position: absolute; inset: 0; overflow: hidden; }
+#pubMap .min { position: relative; width: 100%; height: 100%; container-type: inline-size; }
+#pubMap .min > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transform-origin: 44% 77%; transition: transform 2.4s cubic-bezier(.2, .7, .2, 1), filter 1.2s ease; filter: saturate(.85) brightness(.82); }
+#pubMap.on .min > img { transform: none; filter: saturate(1.02) brightness(.97); }
+#pubMap .min::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 44% 70%, rgba(6, 16, 24, 0) 45%, rgba(6, 16, 24, .45) 100%), linear-gradient(180deg, rgba(6, 16, 24, .55) 0%, rgba(6, 16, 24, 0) 22%); }
+#pubMap .mpins { position: absolute; inset: 0; z-index: 1; }
+#pubMap .mp { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 0; height: 0; }
+#pubMap .mp::before { content: ""; position: absolute; left: -.42cqw; top: -.42cqw; width: .84cqw; height: .84cqw; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .28cqw rgba(255, 255, 255, .25), 0 0 1cqw rgba(0, 0, 0, .5); transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1) calc(var(--d, 0s) + .35s); }
+#pubMap .mp::after { content: ""; position: absolute; left: -.06cqw; bottom: .3cqw; width: .12cqw; height: calc(var(--l) * 1cqw); background: linear-gradient(0deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .45)); transform: scaleY(0); transform-origin: bottom; transition: transform .45s cubic-bezier(.2, .8, .2, 1) calc(var(--d, 0s) + .5s); }
+#pubMap .pill { position: absolute; left: calc(var(--dx) * 1cqw); bottom: calc(var(--l) * 1cqw + .3cqw); transform: translate(-50%, 10px) scale(var(--ps, 1)); transform-origin: 50% 100%; opacity: 0; display: flex; align-items: center; gap: .85cqw; padding: .62cqw 1.35cqw .62cqw .7cqw; border-radius: 99cqw; white-space: nowrap; color: #f6f1e6; background: linear-gradient(180deg, rgba(14, 34, 48, .72), rgba(8, 22, 32, .78)); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); border: 1px solid rgba(255, 255, 255, .32); box-shadow: 0 .9cqw 2.4cqw rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .14); transition: opacity .5s ease calc(var(--d, 0s) + .7s), transform .6s cubic-bezier(.2, .8, .2, 1) calc(var(--d, 0s) + .7s), border-color .3s ease, background .3s ease; cursor: default; }
+#pubMap.on .mp::before { transform: scale(1); }
+#pubMap.on .mp::after { transform: scaleY(1); }
+#pubMap.on .pill { opacity: 1; transform: translate(-50%, 0) scale(var(--ps, 1)); }
+#pubMap .pill svg { flex: none; width: 2.4cqw; height: 2.4cqw; padding: .4cqw; box-sizing: border-box; border-radius: 50%; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+#pubMap .pill b { font: 400 1.22cqw/1.15 var(--font-body); letter-spacing: .01em; }
+#pubMap .pill small { display: block; margin-top: .15cqw; font: 300 .95cqw/1.15 var(--font-body); color: rgba(246, 241, 230, .78); letter-spacing: .02em; }
+#pubMap .mp:not(.sv):hover .pill { border-color: rgba(255, 255, 255, .6); background: linear-gradient(180deg, rgba(20, 46, 64, .82), rgba(10, 28, 40, .86)); }
+/* Selvática: larger, gold frame and logo, a gold leader line and a soft pulsing ring on the building */
+#pubMap .mp.sv { z-index: 2; --d: .25s; }
+#pubMap .mp.sv::before { left: -.6cqw; top: -.6cqw; width: 1.2cqw; height: 1.2cqw; background: radial-gradient(circle, #fff7e4 0 30%, var(--gold) 31%); box-shadow: 0 0 0 .3cqw rgba(227, 196, 141, .35), 0 0 2cqw rgba(227, 196, 141, .8); }
+#pubMap .mp.sv::after { width: .22cqw; left: -.11cqw; background: linear-gradient(0deg, #fff3d6, var(--gold)); box-shadow: 0 0 .8cqw rgba(227, 196, 141, .8); }
+#pubMap .mp.sv .pill { gap: 1.2cqw; padding: 1cqw 2cqw 1cqw 1.1cqw; border-radius: 1.4cqw; border: 1px solid rgba(227, 196, 141, .75); background: linear-gradient(160deg, rgba(20, 36, 44, .86), rgba(8, 18, 26, .9)); box-shadow: 0 1.2cqw 3.2cqw rgba(0, 0, 0, .45), 0 0 2.6cqw rgba(227, 196, 141, .28), inset 0 1px 0 rgba(246, 227, 184, .3); }
+#pubMap .mp.sv .pill::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: linear-gradient(120deg, rgba(246, 227, 184, 0) 30%, rgba(255, 244, 214, .95) 50%, rgba(246, 227, 184, 0) 70%) 0 0 / 250% 100% no-repeat; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: mpShine 4.5s ease-in-out 1.6s infinite; pointer-events: none; }
+#pubMap .mp.sv .pill svg { width: 3.5cqw; height: 3.5cqw; padding: .6cqw; color: var(--gold2); border-color: rgba(227, 196, 141, .6); background: radial-gradient(circle at 50% 30%, rgba(227, 196, 141, .28), rgba(227, 196, 141, .06)); }
+#pubMap .mp.sv .lg { display: block; width: 15.5cqw; aspect-ratio: 513 / 142; background: linear-gradient(100deg, #cfa968 0%, var(--gold2) 32%, var(--gold) 55%, #fff2d2 72%, #d6b273 100%); -webkit-mask: url(logo_selvatica.png) center / contain no-repeat; mask: url(logo_selvatica.png) center / contain no-repeat; filter: drop-shadow(0 0 .5cqw rgba(227, 196, 141, .35)); }
+#pubMap .mp.sv .ring { position: absolute; left: -2.2cqw; top: -2.2cqw; width: 4.4cqw; height: 4.4cqw; border-radius: 50%; border: 1.5px solid var(--gold); opacity: 0; animation: mpRing 2.6s ease-out 1.2s infinite; pointer-events: none; }
+#pubMap .mp.sv .ring + .ring { animation-delay: 2.5s; }
+@keyframes mpRing { 0% { transform: scale(.25); opacity: .95; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes mpShine { 0%, 55% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+#pubMap .mp:nth-child(1) { --d: .45s; } #pubMap .mp:nth-child(2) { --d: .55s; } #pubMap .mp:nth-child(3) { --d: .65s; } #pubMap .mp:nth-child(4) { --d: .5s; } #pubMap .mp:nth-child(5) { --d: .6s; } #pubMap .mp:nth-child(6) { --d: .7s; }
+#pubMap .mh { position: absolute; left: 3.2%; top: 4.2%; z-index: 2; pointer-events: none; color: #f7f2e7; text-shadow: 0 2px 18px rgba(0, 0, 0, .45); opacity: 0; transform: translateY(8px); transition: opacity .6s ease .25s, transform .7s cubic-bezier(.2, .8, .2, 1) .25s; }
+#pubMap.on .mh { opacity: 1; transform: none; }
+#pubMap .mh .k { display: block; font: 500 clamp(14px, 1.9vw, 27px)/1 var(--font-display); letter-spacing: .32em; text-transform: uppercase; }
+#pubMap .mh h2 { margin: .5em 0 0; display: flex; align-items: center; gap: .55em; font: 300 clamp(22px, 3.1vw, 46px)/1 var(--font-body); letter-spacing: .04em; }
+#pubMap .mh h2::after { content: ""; width: 2.2em; height: 1.5px; background: linear-gradient(90deg, var(--gold), rgba(227, 196, 141, 0)); }
+#pubMap .x { position: absolute; top: 18px; right: 18px; z-index: 3; width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .45); background: rgba(10, 24, 34, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .25s ease, transform .25s ease; }
+#pubMap .x:hover { background: rgba(255, 255, 255, .16); transform: rotate(90deg); }
+#pubMap .x svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+/* narrow screens: the title sits above the map, the map keeps a readable size and scrolls sideways (it opens on Selvática) */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  #pubMap .mcard { width: 94vw; height: min(78vh, 620px); aspect-ratio: auto; display: flex; flex-direction: column; }
+  #pubMap .mh { order: -1; position: relative; left: auto; top: auto; flex: none; padding: 20px 76px 16px 20px; text-shadow: none; }
+  #pubMap .mh .k { font-size: 15px; }
+  #pubMap .mh h2 { font-size: 26px; }
+  #pubMap .mscroll { position: relative; inset: auto; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; border-top: 1px solid rgba(255, 255, 255, .14); }
+  #pubMap .mscroll::-webkit-scrollbar { display: none; }
+  #pubMap .min { width: auto; height: 100%; aspect-ratio: 1629 / 966; }
+  #pubMap .min::after { background: radial-gradient(120% 90% at 44% 70%, rgba(6, 16, 24, 0) 45%, rgba(6, 16, 24, .4) 100%); }
+  #pubMap .pill { --ps: 1.3; }
+  #pubMap .mp.sv .pill { --ps: 1.05; }
+  #pubMap .x { top: 16px; right: 16px; }
+}
 </style>
 </head>
 <body>
@@ -1420,6 +1478,24 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 </div>
 <div id="pubVid" role="dialog" aria-label="Project video" aria-hidden="true"><div class="box"><div id="pubVidBox"></div><div id="pubVidHit"></div><div class="vctl"><button type="button" id="pubPP" aria-label="Pause"><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></button><button type="button" id="pubSnd" aria-label="Sound off"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div id="pubPic" role="dialog" aria-label="Area picture" aria-hidden="true"><div class="card"><img id="pubPicI" alt="" draggable="false"><div class="cap" id="pubPicT"></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
+<div id="pubMap" role="dialog" aria-label="Location: Costa del Este" aria-hidden="true">
+  <div class="mcard">
+    <div class="mscroll"><div class="min">
+      <img src="pub_map.webp" alt="Aerial view of Costa del Este" draggable="false">
+      <div class="mpins">
+        <div class="mp" style="--x:64.1;--y:15;--l:3.2;--dx:-6"><span class="pill"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><b>Riba Smith</b></span></div>
+        <div class="mp" style="--x:70.1;--y:28.7;--l:3.6;--dx:2.8"><span class="pill"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><b>Atrio Mall</b></span></div>
+        <div class="mp" style="--x:88.3;--y:25;--l:4.2;--dx:0.6"><span class="pill"><svg viewBox="0 0 24 24"><path d="M6 21V3.5"/><path d="M6 4l11 3.5L6 11"/></svg><b>Santa María<small>Golf &amp; Country Club</small></b></span></div>
+        <div class="mp" style="--x:64.5;--y:62.4;--l:4.6;--dx:1"><span class="pill"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.5H6.2Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><b>Town Center</b></span></div>
+        <div class="mp" style="--x:27.3;--y:67.3;--l:4.4;--dx:-2"><span class="pill"><svg viewBox="0 0 24 24"><path d="M12 21v-6"/><path d="M12 15c-3.6 0-6-2.2-6-5.3C6 6.5 8.7 3 12 3s6 3.5 6 6.7c0 3.1-2.4 5.3-6 5.3Z"/><path d="M12 15l-2.5-2.5M12 12.5l2.5-2"/></svg><b>Parque<small>Costa del Este</small></b></span></div>
+        <div class="mp" style="--x:77.5;--y:85.7;--l:4.4;--dx:3"><span class="pill"><svg viewBox="0 0 24 24"><path d="M3 9q2.25-2 4.5 0t4.5 0t4.5 0t4.5 0"/><path d="M3 14q2.25-2 4.5 0t4.5 0t4.5 0t4.5 0"/><path d="M3 19q2.25-2 4.5 0t4.5 0t4.5 0t4.5 0"/></svg><b>Malecón<small>Costa del Este</small></b></span></div>
+        <div class="mp sv" style="--x:43.9;--y:77.3;--l:4.6;--dx:3"><span class="pill"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10h5v11M10 21V4h6v17M16 21v-8h3v8"/><path d="M12.5 7.5h1M12.5 10.5h1M12.5 13.5h1M12.5 16.5h1M7 13h1M7 16h1"/></svg><i class="lg" role="img" aria-label="Selvática Residences"></i></span></div>
+      </div>
+    </div></div>
+    <header class="mh"><span class="k">Costa del Este</span><h2>Location</h2></header>
+    <button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+</div>
 <div id="pubToast" role="status" aria-live="polite"></div>
 
   <div id="pubIntro" aria-hidden="true">
@@ -3773,6 +3849,20 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     ["wheel", "touchstart", "touchmove", "keydown"].forEach(function (ev) { vbox.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     addEventListener("keydown", function (e) { if (e.key === "Escape" && vbox.classList.contains("on")) { film(false); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
     gid("pubBro").addEventListener("click", function () { if (window.openBrochure) window.openBrochure(); else say("The brochure will be available soon"); });   // the brochure pop-up comes from the developer page (broJs)
+    // the Location pop-up: the aerial map of Costa del Este (labels and Selvática in gold come in one after another)
+    (function () {
+      var o = gid("pubMap"), sc = o.querySelector(".mscroll"), sv = o.querySelector(".mp.sv");
+      sv.insertAdjacentHTML("afterbegin", '<span class="ring"></span><span class="ring"></span>');
+      function open() {
+        o.classList.add("on"); o.setAttribute("aria-hidden", "false");
+        if (sc.scrollWidth > sc.clientWidth) sc.scrollLeft = sv.offsetLeft - sc.clientWidth / 2;   // narrow screens: start on Selvática
+      }
+      function close() { o.classList.remove("on"); o.setAttribute("aria-hidden", "true"); }
+      gid("pubLoc").addEventListener("click", open);
+      o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".x"))) close(); });
+      ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"].forEach(function (ev) { o.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+      addEventListener("keydown", function (e) { if (e.key === "Escape" && o.classList.contains("on")) { close(); e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    })();
     gid("pubTour").addEventListener("click", function () { if (mode === "hub") goFloor(); });
 
     // the request form (there is no mail service behind it yet: it checks the fields and thanks the visitor)
