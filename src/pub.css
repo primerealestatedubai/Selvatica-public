@@ -41,12 +41,12 @@ body:not(.pubRoof) #req { display: none !important; }
 .cd:hover, .cd:focus-visible { transform: translateY(-2px); border-color: rgba(255, 255, 255, .7); box-shadow: 0 14px 30px rgba(var(--shade), .34); outline: none; }
 .cd:hover img { transform: scale(1.05); }
 .cd .tx { position: absolute; left: 16px; right: 46px; bottom: 13px; z-index: 1; }
-.cd .a { display: block; font: 500 17px/1.15 var(--font-body); letter-spacing: .02em; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.cd .a { display: block; font: 500 19px/1.15 var(--font-body); letter-spacing: .02em; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
 .cd .a i { font-style: normal; margin: 0 .45em; opacity: .75; }
-.cd .p { display: block; margin-top: 4px; font: 500 12.5px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.cd .p { display: block; margin-top: 5px; font: 500 14.5px/1 var(--font-body); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
 .cd .arw { position: absolute; right: 14px; bottom: 13px; z-index: 1; }
-.cd .soon { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 4px 9px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .45); background: rgba(20, 26, 34, .38);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 500 9.5px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; }
+.cd .soon { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 5px 11px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, .45); background: rgba(20, 26, 34, .38);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font: 500 11.5px/1 var(--font-body); letter-spacing: .16em; text-transform: uppercase; }
 .cd.lf { height: 118px; }
 .cd.lf .tx { display: flex; align-items: center; gap: 12px; right: 46px; }
 .cd.lf .tx svg { width: 26px; height: 26px; flex: none; fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .4)); }
@@ -88,12 +88,12 @@ body:not(.pubRoof) #req { display: none !important; }
 .fl.bad { border-color: #f0a58c; }
 .fl > svg { flex: none; width: 20px; height: 20px; margin: 0 16px 0 18px; fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .fr2 .fl > svg { margin: 0 12px 0 14px; }
-.fl input, .fl select { flex: 1; min-width: 0; height: 100%; padding: 0 12px 0 0; border: 0; background: none; color: #fff; font: 400 14px/1 var(--font-body); letter-spacing: .02em; outline: none; }
+.fl input, .fl select { flex: 1; min-width: 0; height: 100%; padding: 0 12px 0 0; border: 0; background: none; color: #fff; font: 400 16px/1 var(--font-body); letter-spacing: .02em; outline: none; }
 .fl input::placeholder { color: rgba(255, 255, 255, .9); }
 .fl select { -webkit-appearance: none; appearance: none; cursor: pointer; }
 .fl select:invalid { color: rgba(255, 255, 255, .9); }
 .fl option { color: #1b2430; }
-.fl .cc { flex: none; width: 50px; padding: 0; }
+.fl .cc { flex: none; width: 56px; padding: 0; }
 .fl .chev { position: absolute; right: 16px; top: 50%; width: 14px; height: 14px; margin-top: -7px; pointer-events: none; fill: none; stroke: #fff; stroke-width: 1.6; }
 .fm button { display: flex; align-items: center; justify-content: center; gap: 16px; height: 46px; margin-top: 8px; border: 0; border-radius: 24px; cursor: pointer;
   background: linear-gradient(180deg, #f5ecdc, #e6d8c0); color: #2a241b; font: 500 15px/1 var(--font-body); letter-spacing: .24em; box-shadow: 0 8px 20px rgba(var(--shade), .2); transition: filter .2s ease, transform .2s ease, box-shadow .2s ease; }
@@ -166,9 +166,9 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
 #pub.stack .pp { position: relative; left: auto; right: auto; top: auto !important; width: 100%; max-width: 560px; margin: 0 auto 14px; padding: 18px 14px; transform: none; }
 #pub.stack .cd { height: 112px; }
 #pub.stack .cd.lf { height: 96px; }
-#pub.stack .cd .a { font-size: 14px; }
+#pub.stack .cd .a { font-size: 16px; }
 #pub.stack .cd.lf .a { font-size: 12.5px; letter-spacing: .08em; }
-#pub.stack .cd .p { font-size: 10.5px; }
+#pub.stack .cd .p { font-size: 12.5px; }
 #pub.stack .cd .tx { left: 11px; right: 34px; }
 #pub.stack .cd .arw { right: 9px; }
 #pub.stack .cd.lf .tx svg { width: 20px; height: 20px; }
