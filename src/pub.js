@@ -86,7 +86,7 @@
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
-    var YT = "WNP9bvKgiaM";                              // the project video on YouTube (the same one as the login screen of the developer page)
+    var YT = "wFxiVZf_yQ4";                              // the project trailer on YouTube (youtu.be/wFxiVZf_yQ4)
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
       var L = gid("ppL"), R = gid("ppR"), logo = gid("pubLogo"), W = innerWidth, H = innerHeight, M = parseFloat(getComputedStyle(pub).getPropertyValue("--m")) || 36;

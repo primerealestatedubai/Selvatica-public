@@ -62,7 +62,7 @@ def main():
     open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(html)
 
     # copy every file the page refers to
-    names = sorted(set(re.findall(r"""["'(]([\w.-]+\.(?:mp4|webp|png|jpg|json))["')]""", html)))
+    names = sorted(set(re.findall(r"""["'(]([\w.-]+\.(?:mp4|webp|png|jpg|json))(?:\?[\w=.&-]*)?["')]""", html)))   # a cache-busting ?v=... after the name is allowed
     names = [n for n in names if not n.startswith("_")]   # "_r.mp4" is the suffix the top view flights add in script, not a file
     missing = []
     for n in names:

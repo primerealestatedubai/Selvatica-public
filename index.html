@@ -672,7 +672,8 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #lnav:not(.px-meas) .px-b:hover .px-ar { transform: translateX(2px); }
 #lnAvail .px-im { background-image: url(px_inventory.webp); }
 #lnBro .px-im { background-image: url(px_living.webp); }
-#lnTrailer .px-im { background-image: url(px_trailer.webp); }
+#lnTrailer .px-im { background-image: url(px_trailer.webp?v=yt1); }
+#lnav:not(.px-meas) #lnTrailer .px-im { background-position: center; }
 #lnRoof .px-im { background-image: url(px_rooftop.webp); }
 #lnSocial .px-im { background-image: url(px_amenities.webp); }
 #lnLobby .px-im { background-image: url(px_lobby.webp); }
@@ -3077,7 +3078,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   (function () {                                   // Trailer: no clip on this page yet (Lobby: apply_lobby.py)
     var t = document.createElement("div"), tm = 0; t.id = "pxToast"; t.setAttribute("role", "status"); stage.appendChild(t);
     function soon(w) { t.textContent = w + ": coming soon"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 2200); }
-    gid("lnTrailer").addEventListener("click", function () { soon("Trailer"); });
+    gid("lnTrailer").addEventListener("click", function () { var w = window.open("https://youtu.be/wFxiVZf_yQ4", "_blank"); if (w) w.opener = null; else { t.textContent = "Watch the trailer: youtu.be/wFxiVZf_yQ4"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 5000); } });   // the trailer on YouTube (apply_trailer_yt.py)
   })();
   gid("lnAvail").addEventListener("click", function () { if (window.openInventory) window.openInventory(); });   // Inventory: the inventory matrix pop-up (apply_inventory.py)
   // Social Area (menu box): the camera zooms in to the podium above the left of the tower, then flies over the podium garden onto the social terrace (social.mp4, one clip; Back fades to the building)
@@ -3687,7 +3688,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
-    var YT = "WNP9bvKgiaM";                              // the project video on YouTube (the same one as the login screen of the developer page)
+    var YT = "wFxiVZf_yQ4";                              // the project trailer on YouTube (youtu.be/wFxiVZf_yQ4)
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
       var L = gid("ppL"), R = gid("ppR"), logo = gid("pubLogo"), W = innerWidth, H = innerHeight, M = parseFloat(getComputedStyle(pub).getPropertyValue("--m")) || 36;
