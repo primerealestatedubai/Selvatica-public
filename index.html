@@ -1060,8 +1060,16 @@ button.rl:hover { filter: brightness(1.22); }
 /* ---- Public page: the two glass boxes, the film pop-up, the plan cue ---- */
 /* the developer controls are not part of the public page */
 #ui, #glass, #availSvg, #pccBtn, #pcc { display: none !important; }
-/* the rooftop is the developer one (pub.js marks its screens with body.pubRoof): its labels, Explore Main / Upper Level, its back button place and Request Information */
-body:not(.pubRoof) #req { display: none !important; }
+/* Request Information at the top right of every screen, the hub included; it opens the request pop-up */
+body #req { display: inline-block !important; }
+body #ui:not(.hide) ~ #req { opacity: 1 !important; pointer-events: auto !important; }
+body:has(#pubFly.end) #req { z-index: 31; }   /* Lobby and F&B: above the area picture once the flight has landed */
+body:has(#pubFly.on) #modal { z-index: 35; }   /* and its pop-up above the area too */
+body #req { z-index: 7; }   /* above the hub's boxes on phones too */
+@media (max-width: 480px) {   /* phones: both top buttons a little smaller so Back and Request Information keep a gap between them */
+  body #req { top: max(24px, env(safe-area-inset-top, 0px)); padding: 10px min(13px, 3.2vw); font-size: min(12.5px, 3.3vw); }
+  body:not(.pubRoof) #stage #back { padding: 10px min(14px, 3.4vw) !important; font-size: min(13px, 3.4vw) !important; }
+}
 
 /* the picture pop-up of an area */
 #pubPic { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 9, 15, .78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
