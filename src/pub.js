@@ -86,7 +86,7 @@
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
-    var YT = "wFxiVZf_yQ4";                              // the project trailer on YouTube (youtu.be/wFxiVZf_yQ4)
+    var TRL = "trailer.mp4", TRL_LOOP = "px_trailer.mp4";   // the project trailer (the user's file, 1080p with sound) and its silent 8 s loop for the box; the artifact copy plays TRL from its asset store
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
       var L = gid("ppL"), R = gid("ppR"), logo = gid("pubLogo"), W = innerWidth, H = innerHeight, M = parseFloat(getComputedStyle(pub).getPropertyValue("--m")) || 36;
@@ -112,42 +112,33 @@
     addEventListener("resize", function () { requestAnimationFrame(function () { if (mode === "floor" && planGate) planCalc(); }); });   // the plan is placed again once the picture has its new size
     addEventListener("resize", fit); fit(); setTimeout(fit, 300); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); gid("pubLogo").addEventListener("load", fit);
 
-    // the project video: a muted preview plays in the box, the full video with sound in the pop-up
-    var ytUrl = function (o) { return "https://www.youtube-nocookie.com/embed/" + YT + "?" + o + "&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3"; };
+    // the project video: the silent trailer loop plays in the box, the full trailer with sound in the pop-up (the user's own file, no YouTube)
     (function () {
-      var f = document.createElement("iframe"); f.setAttribute("allow", "autoplay; encrypted-media"); f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true"); f.setAttribute("title", "");
-      f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); f.src = ytUrl("autoplay=1&mute=1&loop=1&playlist=" + YT + "&controls=0&disablekb=1&fs=0");
-      var b = gid("pubFilm"); b.insertBefore(f, b.firstChild);
+      var v = document.createElement("video"); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+      v.setAttribute("aria-hidden", "true"); v.setAttribute("disablepictureinpicture", ""); v.preload = "auto"; v.poster = "px_trailer.webp"; v.src = TRL_LOOP;
+      var b = gid("pubFilm"); b.insertBefore(v, b.firstChild); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
     })();
-    // the pop-up: no YouTube controls and no hover, so the title, channel name and bars never show; the frame is cropped a little top and bottom
-    // so the title strip and the YouTube mark fall outside it. Our own buttons: sound on / off, play / pause.
-    var pf = null, pMuted = false, pPaused = false, sndB = gid("pubSnd"), ppB = gid("pubPP");
-    function yc(fn, args) { try { pf && pf.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: args || [] }), "*"); } catch (e) {} }
-    function setSnd(m) { pMuted = m; sndB.classList.toggle("muted", m); sndB.setAttribute("aria-label", m ? "Sound on" : "Sound off"); }
-    function setPP(p) { pPaused = p; ppB.classList.toggle("paused", p); ppB.setAttribute("aria-label", p ? "Play" : "Pause"); }
-    addEventListener("message", function (e) {
-      if (!pf || e.source !== pf.contentWindow || typeof e.data !== "string") return;
-      var d; try { d = JSON.parse(e.data); } catch (x) { return; }
-      var st = d && (d.event === "onStateChange" ? d.info : d.info && d.info.playerState);
-      if (st === 1) { vbox.classList.add("live"); setPP(false); }
-      if (d && d.info && typeof d.info.muted === "boolean") setSnd(d.info.muted);
-    });
+    // the pop-up: the trailer fills a 16:9 frame; our own buttons (play / pause, sound on / off) and a thin progress bar you can click to jump
+    var pv = null, sndB = gid("pubSnd"), ppB = gid("pubPP"), bar = gid("pubBar"), barI = bar.firstChild;
+    function setSnd(m) { sndB.classList.toggle("muted", m); sndB.setAttribute("aria-label", m ? "Sound on" : "Sound off"); }
+    function setPP(p) { ppB.classList.toggle("paused", p); ppB.setAttribute("aria-label", p ? "Play" : "Pause"); }
     function film(on) {
       vbox.classList.toggle("on", on); vbox.setAttribute("aria-hidden", on ? "false" : "true");
       if (on) {
-        vbox.classList.remove("live"); setSnd(false); setPP(false);
-        vhold.innerHTML = '<iframe src="' + ytUrl("autoplay=1&controls=0&disablekb=1&fs=0&loop=1&playlist=" + YT + "&enablejsapi=1") + '" title="Selvática Residences project video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>';
-        pf = vhold.firstChild; var t0 = Date.now();
-        pf.addEventListener("load", function () { try { pf.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (x) {} });
-        (function kick() {                                // if the browser will not start it with sound, it starts muted and the sound button shows "off"
-          if (!pf || !vbox.classList.contains("on") || vbox.classList.contains("live")) return;
-          if (Date.now() - t0 > 2500) { yc("mute"); yc("playVideo"); setSnd(true); setTimeout(function () { if (pf) vbox.classList.add("live"); }, 900); return; }   // (shown in any case, even if YouTube never reports back)
-          setTimeout(kick, 400);
-        })();
-      } else { pf = null; setTimeout(function () { if (!vbox.classList.contains("on")) vhold.innerHTML = ""; }, 380); }
+        vbox.classList.remove("live", "done"); setSnd(false); setPP(false); barI.style.transform = "scaleX(0)";
+        vhold.innerHTML = ""; pv = document.createElement("video"); pv.playsInline = true; pv.setAttribute("playsinline", ""); pv.preload = "auto"; pv.poster = "trailer_poster.webp"; pv.src = TRL;
+        vhold.appendChild(pv);
+        pv.addEventListener("playing", function () { vbox.classList.add("live"); vbox.classList.remove("done"); setPP(false); });
+        pv.addEventListener("pause", function () { setPP(true); vbox.classList.add("done"); });   // paused or ended: the buttons and the bar stay in view
+        pv.addEventListener("ended", function () { setPP(true); vbox.classList.add("done"); });
+        pv.addEventListener("timeupdate", function () { if (pv && pv.duration) barI.style.transform = "scaleX(" + (pv.currentTime / pv.duration).toFixed(4) + ")"; });
+        var go = pv.play();                               // if the browser will not start it with sound, it starts muted and the sound button shows "off"
+        if (go && go.catch) go.catch(function () { if (!pv) return; pv.muted = true; setSnd(true); var g2 = pv.play(); if (g2 && g2.catch) g2.catch(function () { setPP(true); vbox.classList.add("live"); }); });
+      } else { if (pv) pv.pause(); pv = null; setTimeout(function () { if (!vbox.classList.contains("on")) vhold.innerHTML = ""; }, 380); }
     }
-    sndB.addEventListener("click", function () { if (pMuted) { yc("unMute"); yc("setVolume", [100]); setSnd(false); } else { yc("mute"); setSnd(true); } });
-    ppB.addEventListener("click", function () { if (pPaused) { yc("playVideo"); setPP(false); } else { yc("pauseVideo"); setPP(true); } });
+    sndB.addEventListener("click", function () { if (!pv) return; pv.muted = !pv.muted; if (!pv.muted) pv.volume = 1; setSnd(pv.muted); });
+    ppB.addEventListener("click", function () { if (!pv) return; if (pv.paused || pv.ended) { var g = pv.play(); if (g && g.catch) g.catch(function () {}); } else pv.pause(); });
+    bar.addEventListener("click", function (e) { if (!pv || !pv.duration) return; var r = bar.getBoundingClientRect(); pv.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * pv.duration; e.stopPropagation(); });
     gid("pubVidHit").addEventListener("click", function () { ppB.click(); });
 
     // residences: 80 m² is the level 20 unit, 110 m² the level 30 unit; the other two are not built yet

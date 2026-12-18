@@ -672,7 +672,12 @@ tr.available { --st-c: var(--st-available); } tr.reserved { --st-c: var(--st-res
 #lnav:not(.px-meas) .px-b:hover .px-ar { transform: translateX(2px); }
 #lnAvail .px-im { background-image: url(px_inventory.webp); }
 #lnBro .px-im { background-image: url(px_living.webp); }
-#lnTrailer .px-im { background-image: url(px_trailer.webp?v=yt1); }
+#lnTrailer .px-im { background-image: url(px_trailer.webp?v=tv1); }
+#lnTrailer .px-vid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }   /* the trailer loop (apply_trailer_video.py) */
+#trlPop { background: rgba(6, 12, 24, .72); }
+#trlPop .card { width: min(92vw, calc(86vh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+#trlPop video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#trlPop .x { top: 14px; right: 14px; }
 #lnav:not(.px-meas) #lnTrailer .px-im { background-position: center; }
 #lnRoof .px-im { background-image: url(px_rooftop.webp); }
 #lnSocial .px-im { background-image: url(px_amenities.webp); }
@@ -1112,7 +1117,7 @@ body:not(.pubRoof) #req { display: none !important; }
 .vt { position: relative; flex: none; display: block; width: 100%; height: 196px; padding: 0; border: 1px solid rgba(255, 255, 255, .38); border-radius: 13px; overflow: hidden; cursor: pointer; background: rgba(20, 26, 34, .35); color: #fff;
   box-shadow: 0 8px 22px rgba(var(--shade), .22); transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
 .vt:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, .7); box-shadow: 0 14px 30px rgba(var(--shade), .34); }
-.vt iframe { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 16 / 9; height: auto; transform: translate(-50%, -50%) scale(1.2); border: 0; pointer-events: none; }   /* scaled up: the title strip and the YouTube mark are cut off */
+.vt video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }   /* the silent trailer loop (px_trailer.mp4) */
 .vt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 14, 20, 0) 60%, rgba(10, 14, 20, .35) 100%); }
 .vt .pl { position: absolute; left: 50%; top: 50%; z-index: 1; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff;
   background: rgba(20, 26, 34, .25); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: transform .3s ease, background .3s ease; }
@@ -1176,13 +1181,18 @@ body:not(.pubRoof) #req { display: none !important; }
 /* the film pop-up */
 #pubVid { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(4, 9, 15, .84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
 #pubVid.on { opacity: 1; pointer-events: auto; }
-#pubVid .box { position: relative; width: min(1280px, 94vw, calc(86vh * 16 / 7)); aspect-ratio: 16 / 7; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, .55); background: #000; }
+#pubVid .box { position: relative; width: min(1280px, 94vw, calc(86vh * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; box-shadow: 0 30px 90px rgba(0, 0, 0, .55); background: #000; }
 #pubVidBox { position: absolute; inset: 0; }
-#pubVid iframe { position: absolute; left: 50%; top: 50%; width: 100%; aspect-ratio: 16 / 9; height: auto; transform: translate(-50%, -50%) scale(1.06); border: 0; pointer-events: none; opacity: 0; transition: opacity .4s ease; }   /* wider than tall: the top and bottom strips of the player (title, channel, YouTube mark) are cut off */
-#pubVid.live iframe { opacity: 1; }
+#pubVid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
 #pubVidHit { position: absolute; inset: 0; cursor: pointer; }
-#pubVid .vctl { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 10px; opacity: 0; transition: opacity .3s ease; }
-#pubVid.live .box:hover .vctl, #pubVid.live .vctl:focus-within { opacity: 1; }
+#pubVid .vctl { position: absolute; right: 16px; bottom: 22px; display: flex; gap: 10px; opacity: 0; transition: opacity .3s ease; }
+#pubVid.live .box:hover .vctl, #pubVid.live .vctl:focus-within, #pubVid.done .vctl { opacity: 1; }
+#pubVid .vbar { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; cursor: pointer; opacity: 0; transition: opacity .3s ease; }
+#pubVid .vbar::before, #pubVid .vbar i { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; transition: height .2s ease; }
+#pubVid .vbar::before { background: rgba(255, 255, 255, .22); }
+#pubVid .vbar i { background: linear-gradient(90deg, #cfa968, #f6e3b8); transform: scaleX(0); transform-origin: left; transition: height .2s ease, transform .25s linear; }
+#pubVid .vbar:hover::before, #pubVid .vbar:hover i { height: 6px; }
+#pubVid.live .box:hover .vbar, #pubVid.done .vbar { opacity: 1; }
 #pubVid .vctl button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; border: 1px solid rgba(255, 255, 255, .5); background: rgba(20, 26, 34, .45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 #pubVid .vctl svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #pubVid .vctl .pl { fill: #fff; stroke: none; margin-left: 2px; }
@@ -1359,7 +1369,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   <div id="ui" class="nocard">
     <img id="brand" src="logo_prime_white.png" alt="Prime Proptech AI" draggable="false"><img id="brandD" src="logo_prime_black.png" alt="" aria-hidden="true" draggable="false">
     <button id="fToggle" type="button" aria-expanded="false">Filters</button>
-    <nav id="lnav" class="panel" aria-label="Project Explorer"><h3 class="px-h">Project Explorer</h3><div class="px-grid"><button type="button" class="px-b" id="lnAvail"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Inventory</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnBro" aria-haspopup="dialog"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.6 4.6 6.4 4.3 3 5.3v13.4c3.4-1 6.6-.7 9 .9 2.4-1.6 5.6-1.9 9-.9V5.3c-3.4-1-6.6-.7-9 .9Z"/><path d="M12 6.2v13.4"/></svg><span>Brochure</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnTrailer"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4Z"/></svg><span>Trailer</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnRoof"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Rooftop</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnSocial"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg><span>Amenities</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnLobby"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V3.5h14V21"/><path d="M9 21v-9.5a3 3 0 0 1 6 0V21"/><path d="M12 8.5V8"/></svg><span>Lobby</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button></div></nav>
+    <nav id="lnav" class="panel" aria-label="Project Explorer"><h3 class="px-h">Project Explorer</h3><div class="px-grid"><button type="button" class="px-b" id="lnAvail"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg><span>Inventory</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnBro" aria-haspopup="dialog"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.6 4.6 6.4 4.3 3 5.3v13.4c3.4-1 6.6-.7 9 .9 2.4-1.6 5.6-1.9 9-.9V5.3c-3.4-1-6.6-.7-9 .9Z"/><path d="M12 6.2v13.4"/></svg><span>Brochure</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnTrailer"><i class="px-im" aria-hidden="true"><video class="px-vid" src="px_trailer.mp4" muted loop autoplay playsinline preload="auto" disablepictureinpicture></video></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4Z"/></svg><span>Trailer</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnRoof"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>Rooftop</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnSocial"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8.5A2.5 2.5 0 0 1 7.5 6h9A2.5 2.5 0 0 1 19 8.5V11"/><path d="M3.5 11A1.5 1.5 0 0 1 5 12.5V14h14v-1.5a1.5 1.5 0 0 1 3 0V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4.5A1.5 1.5 0 0 1 3.5 11Z"/><path d="M5 18v2M19 18v2"/></svg><span>Amenities</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button><button type="button" class="px-b" id="lnLobby"><i class="px-im" aria-hidden="true"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V3.5h14V21"/><path d="M9 21v-9.5a3 3 0 0 1 6 0V21"/><path d="M12 8.5V8"/></svg><span>Lobby</span><svg class="px-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13.5 6.5 19 12l-5.5 5.5"/></svg></button></div></nav>
     <aside id="filters" class="panel" aria-label="Residence Finder">
       <h3 class="px-h">Residence Finder</h3>
       <div class="f-g"><h4>Starting Price (USD)</h4><div class="f-chips" data-g="price">
@@ -1449,7 +1459,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   </aside>
 
   <aside class="pp" id="ppR" aria-label="Discover your residence">
-    <button type="button" class="vt" id="pubFilm" aria-label="Play the project video"><span class="pl"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></span></button>
+    <button type="button" class="vt" id="pubFilm" aria-label="Play the trailer"><span class="pl"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></span></button>
     <div class="tls">
       <button type="button" class="tl" id="pubBro"><svg viewBox="0 0 24 24"><path d="M12 6.6C10 5 7 4.5 3.5 5v13.2c3.5-.5 6.5 0 8.5 1.6 2-1.6 5-2.1 8.5-1.6V5C17 4.5 14 5 12 6.6Z"/><path d="M12 6.6v13.2"/></svg><span>Brochure</span></button>
       <button type="button" class="tl" id="pubLoc"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.3"/></svg><span>Location</span></button>
@@ -1476,7 +1486,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     </div>
   </aside>
 </div>
-<div id="pubVid" role="dialog" aria-label="Project video" aria-hidden="true"><div class="box"><div id="pubVidBox"></div><div id="pubVidHit"></div><div class="vctl"><button type="button" id="pubPP" aria-label="Pause"><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></button><button type="button" id="pubSnd" aria-label="Sound off"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="pubVid" role="dialog" aria-label="Selvática Residences trailer" aria-hidden="true"><div class="box"><div id="pubVidBox"></div><div id="pubVidHit"></div><div class="vbar" id="pubBar"><i></i></div><div class="vctl"><button type="button" id="pubPP" aria-label="Pause"><svg class="pa" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><svg class="pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></svg></button><button type="button" id="pubSnd" aria-label="Sound off"><svg class="on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><svg class="off" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div id="pubPic" role="dialog" aria-label="Area picture" aria-hidden="true"><div class="card"><img id="pubPicI" alt="" draggable="false"><div class="cap" id="pubPicT"></div><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>
 <div id="pubMap" role="dialog" aria-label="Location: Costa del Este" aria-hidden="true">
   <div class="mcard">
@@ -1623,6 +1633,10 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
       <p class="pd-ok" id="pdOk" role="status"></p>
     </form>
   </div>
+</div>
+
+<div id="trlPop" class="ov" aria-hidden="true" role="dialog" aria-label="Selv&aacute;tica trailer">
+  <div class="card"><video id="trlVid" src="trailer.mp4" poster="trailer_poster.webp" controls playsinline preload="none"></video><button class="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 </div>
 
 <div id="pcc" aria-hidden="true" role="dialog" aria-label="Purchase Command Center">
@@ -3154,7 +3168,14 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   (function () {                                   // Trailer: no clip on this page yet (Lobby: apply_lobby.py)
     var t = document.createElement("div"), tm = 0; t.id = "pxToast"; t.setAttribute("role", "status"); stage.appendChild(t);
     function soon(w) { t.textContent = w + ": coming soon"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 2200); }
-    gid("lnTrailer").addEventListener("click", function () { var w = window.open("https://youtu.be/wFxiVZf_yQ4", "_blank"); if (w) w.opener = null; else { t.textContent = "Watch the trailer: youtu.be/wFxiVZf_yQ4"; t.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { t.classList.remove("on"); }, 5000); } });   // the trailer on YouTube (apply_trailer_yt.py)
+    (function () {   // the trailer pop-up (apply_trailer_video.py)
+      var tp = gid("trlPop"), tv = gid("trlVid");
+      function tClose() { tp.classList.remove("on"); tp.setAttribute("aria-hidden", "true"); tv.pause(); }
+      gid("lnTrailer").addEventListener("click", function () { tp.classList.add("on"); tp.setAttribute("aria-hidden", "false"); try { tv.currentTime = 0; } catch (e) {} var pr = tv.play(); if (pr && pr.catch) pr.catch(function () {}); });
+      tp.querySelector(".x").addEventListener("click", tClose);
+      tp.addEventListener("click", function (e) { if (e.target === tp) tClose(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && tp.classList.contains("on")) { e.stopImmediatePropagation(); tClose(); } }, true);
+    })();
   })();
   gid("lnAvail").addEventListener("click", function () { if (window.openInventory) window.openInventory(); });   // Inventory: the inventory matrix pop-up (apply_inventory.py)
   // Social Area (menu box): the camera zooms in to the podium above the left of the tower, then flies over the podium garden onto the social terrace (social.mp4, one clip; Back fades to the building)
@@ -3764,7 +3785,7 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
   // ---- Public page: the two glass boxes drive the same flights as the developer page ----
   (function pubSetup() {
     var pub = gid("pub"), toast = gid("pubToast"), vbox = gid("pubVid"), vhold = gid("pubVidBox"), tm = 0, moved = false;
-    var YT = "wFxiVZf_yQ4";                              // the project trailer on YouTube (youtu.be/wFxiVZf_yQ4)
+    var TRL = "trailer.mp4", TRL_LOOP = "px_trailer.mp4";   // the project trailer (the user's file, 1080p with sound) and its silent 8 s loop for the box; the artifact copy plays TRL from its asset store
     function say(t) { toast.textContent = t; toast.classList.add("on"); clearTimeout(tm); tm = setTimeout(function () { toast.classList.remove("on"); }, 2600); }
     function fit() {                                      // the boxes keep their design and scale with the window; the logo above the left box
       var L = gid("ppL"), R = gid("ppR"), logo = gid("pubLogo"), W = innerWidth, H = innerHeight, M = parseFloat(getComputedStyle(pub).getPropertyValue("--m")) || 36;
@@ -3790,42 +3811,33 @@ body:not(.pubRoof) #stage #back { left: clamp(18px, 2.4vw, 56px) !important; rig
     addEventListener("resize", function () { requestAnimationFrame(function () { if (mode === "floor" && planGate) planCalc(); }); });   // the plan is placed again once the picture has its new size
     addEventListener("resize", fit); fit(); setTimeout(fit, 300); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); gid("pubLogo").addEventListener("load", fit);
 
-    // the project video: a muted preview plays in the box, the full video with sound in the pop-up
-    var ytUrl = function (o) { return "https://www.youtube-nocookie.com/embed/" + YT + "?" + o + "&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3"; };
+    // the project video: the silent trailer loop plays in the box, the full trailer with sound in the pop-up (the user's own file, no YouTube)
     (function () {
-      var f = document.createElement("iframe"); f.setAttribute("allow", "autoplay; encrypted-media"); f.setAttribute("tabindex", "-1"); f.setAttribute("aria-hidden", "true"); f.setAttribute("title", "");
-      f.setAttribute("referrerpolicy", "strict-origin-when-cross-origin"); f.src = ytUrl("autoplay=1&mute=1&loop=1&playlist=" + YT + "&controls=0&disablekb=1&fs=0");
-      var b = gid("pubFilm"); b.insertBefore(f, b.firstChild);
+      var v = document.createElement("video"); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+      v.setAttribute("aria-hidden", "true"); v.setAttribute("disablepictureinpicture", ""); v.preload = "auto"; v.poster = "px_trailer.webp"; v.src = TRL_LOOP;
+      var b = gid("pubFilm"); b.insertBefore(v, b.firstChild); var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
     })();
-    // the pop-up: no YouTube controls and no hover, so the title, channel name and bars never show; the frame is cropped a little top and bottom
-    // so the title strip and the YouTube mark fall outside it. Our own buttons: sound on / off, play / pause.
-    var pf = null, pMuted = false, pPaused = false, sndB = gid("pubSnd"), ppB = gid("pubPP");
-    function yc(fn, args) { try { pf && pf.contentWindow.postMessage(JSON.stringify({ event: "command", func: fn, args: args || [] }), "*"); } catch (e) {} }
-    function setSnd(m) { pMuted = m; sndB.classList.toggle("muted", m); sndB.setAttribute("aria-label", m ? "Sound on" : "Sound off"); }
-    function setPP(p) { pPaused = p; ppB.classList.toggle("paused", p); ppB.setAttribute("aria-label", p ? "Play" : "Pause"); }
-    addEventListener("message", function (e) {
-      if (!pf || e.source !== pf.contentWindow || typeof e.data !== "string") return;
-      var d; try { d = JSON.parse(e.data); } catch (x) { return; }
-      var st = d && (d.event === "onStateChange" ? d.info : d.info && d.info.playerState);
-      if (st === 1) { vbox.classList.add("live"); setPP(false); }
-      if (d && d.info && typeof d.info.muted === "boolean") setSnd(d.info.muted);
-    });
+    // the pop-up: the trailer fills a 16:9 frame; our own buttons (play / pause, sound on / off) and a thin progress bar you can click to jump
+    var pv = null, sndB = gid("pubSnd"), ppB = gid("pubPP"), bar = gid("pubBar"), barI = bar.firstChild;
+    function setSnd(m) { sndB.classList.toggle("muted", m); sndB.setAttribute("aria-label", m ? "Sound on" : "Sound off"); }
+    function setPP(p) { ppB.classList.toggle("paused", p); ppB.setAttribute("aria-label", p ? "Play" : "Pause"); }
     function film(on) {
       vbox.classList.toggle("on", on); vbox.setAttribute("aria-hidden", on ? "false" : "true");
       if (on) {
-        vbox.classList.remove("live"); setSnd(false); setPP(false);
-        vhold.innerHTML = '<iframe src="' + ytUrl("autoplay=1&controls=0&disablekb=1&fs=0&loop=1&playlist=" + YT + "&enablejsapi=1") + '" title="Selvática Residences project video" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>';
-        pf = vhold.firstChild; var t0 = Date.now();
-        pf.addEventListener("load", function () { try { pf.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (x) {} });
-        (function kick() {                                // if the browser will not start it with sound, it starts muted and the sound button shows "off"
-          if (!pf || !vbox.classList.contains("on") || vbox.classList.contains("live")) return;
-          if (Date.now() - t0 > 2500) { yc("mute"); yc("playVideo"); setSnd(true); setTimeout(function () { if (pf) vbox.classList.add("live"); }, 900); return; }   // (shown in any case, even if YouTube never reports back)
-          setTimeout(kick, 400);
-        })();
-      } else { pf = null; setTimeout(function () { if (!vbox.classList.contains("on")) vhold.innerHTML = ""; }, 380); }
+        vbox.classList.remove("live", "done"); setSnd(false); setPP(false); barI.style.transform = "scaleX(0)";
+        vhold.innerHTML = ""; pv = document.createElement("video"); pv.playsInline = true; pv.setAttribute("playsinline", ""); pv.preload = "auto"; pv.poster = "trailer_poster.webp"; pv.src = TRL;
+        vhold.appendChild(pv);
+        pv.addEventListener("playing", function () { vbox.classList.add("live"); vbox.classList.remove("done"); setPP(false); });
+        pv.addEventListener("pause", function () { setPP(true); vbox.classList.add("done"); });   // paused or ended: the buttons and the bar stay in view
+        pv.addEventListener("ended", function () { setPP(true); vbox.classList.add("done"); });
+        pv.addEventListener("timeupdate", function () { if (pv && pv.duration) barI.style.transform = "scaleX(" + (pv.currentTime / pv.duration).toFixed(4) + ")"; });
+        var go = pv.play();                               // if the browser will not start it with sound, it starts muted and the sound button shows "off"
+        if (go && go.catch) go.catch(function () { if (!pv) return; pv.muted = true; setSnd(true); var g2 = pv.play(); if (g2 && g2.catch) g2.catch(function () { setPP(true); vbox.classList.add("live"); }); });
+      } else { if (pv) pv.pause(); pv = null; setTimeout(function () { if (!vbox.classList.contains("on")) vhold.innerHTML = ""; }, 380); }
     }
-    sndB.addEventListener("click", function () { if (pMuted) { yc("unMute"); yc("setVolume", [100]); setSnd(false); } else { yc("mute"); setSnd(true); } });
-    ppB.addEventListener("click", function () { if (pPaused) { yc("playVideo"); setPP(false); } else { yc("pauseVideo"); setPP(true); } });
+    sndB.addEventListener("click", function () { if (!pv) return; pv.muted = !pv.muted; if (!pv.muted) pv.volume = 1; setSnd(pv.muted); });
+    ppB.addEventListener("click", function () { if (!pv) return; if (pv.paused || pv.ended) { var g = pv.play(); if (g && g.catch) g.catch(function () {}); } else pv.pause(); });
+    bar.addEventListener("click", function (e) { if (!pv || !pv.duration) return; var r = bar.getBoundingClientRect(); pv.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * pv.duration; e.stopPropagation(); });
     gid("pubVidHit").addEventListener("click", function () { ppB.click(); });
 
     // residences: 80 m² is the level 20 unit, 110 m² the level 30 unit; the other two are not built yet
